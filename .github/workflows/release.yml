@@ -1,0 +1,21 @@
+name: Release zip
+
+# HACS installs this zip (hacs.json zip_release), so GitHub counts each download on the release page.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - run: cd custom_components/anker_solix_ev && zip -r "$GITHUB_WORKSPACE/anker_solix_ev.zip" . -x '__pycache__/*'
+      - run: gh release upload "${{ github.event.release.tag_name }}" anker_solix_ev.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
