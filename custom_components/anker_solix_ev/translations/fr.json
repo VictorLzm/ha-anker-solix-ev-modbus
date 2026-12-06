@@ -1,0 +1,432 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Borne Anker SOLIX",
+        "description": "Activez Modbus TCP dans l'app Anker (borne > Réglages > Intégrations), puis saisissez l'IP affichée. La borne n'accepte que 2 clients Modbus à la fois.",
+        "data": {
+          "host": "Adresse IP de la borne",
+          "port": "Port"
+        }
+      },
+      "limit": {
+        "title": "Intensité maximale de charge",
+        "description": "⚠️ **Avertissement de sécurité.** L'intensité maximale de charge doit être adaptée à VOTRE installation électrique : section du câble, disjoncteur dédié, différentiel (type A / VE) et puissance de votre abonnement. Un réglage supérieur à ce que supporte l'installation peut faire disjoncter, échauffer les câbles et provoquer un incendie. Faites-la valider par un électricien qualifié. **Vous êtes seul responsable de ce réglage** ; dans les limites permises par la loi, les auteurs de cette intégration ne sont pas responsables des conséquences de ce réglage. Plage de la borne : 6 – 32 A. Repères en monophasé 230 V : 10 A ≈ 2,3 kW, 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW.\n\n↕️ **Plus l'intensité est basse, plus la marge de sécurité est grande** (moins d'échauffement des câbles et des protections) **et plus la charge est lente** ; plus elle est haute, plus la charge est rapide mais plus l'installation est sollicitée. En cas de doute, choisissez une valeur basse. Une valeur basse ne rend pas sûre une installation non conforme. Baisser la limite ne demande pas de nouvelle validation ; l'augmenter, oui.\n\n🔌 **Important :** réglez aussi la limite d'intensité dans l'application Anker. Si Home Assistant s'arrête ou perd la connexion plus de 2 minutes, la borne reprend ses propres réglages (jusqu'à sa puissance maximale) et seule cette limite s'applique.\n\nCette intégration est **non officielle**, non affiliée à Anker et non approuvée par Anker. Elle est fournie gratuitement, **« en l'état », sans aucune garantie** ; dans les limites permises par la loi, ses auteurs ne sont responsables d'aucun dommage (matériel, incendie, véhicule, installation, garantie, surcoût). Le plafond d'intensité est une aide logicielle, pas un dispositif de sécurité. Non destinée aux bornes ouvertes au public ni à un usage professionnel. Conditions complètes : DISCLAIMER.md dans le dépôt de l'intégration.\n\nℹ️ Cette intégration utilise uniquement l'interface Modbus TCP fournie par Anker. Testée en monophasé seulement : le **triphasé n'a pas été testé**.",
+        "data": {
+          "max_current": "Intensité maximale de charge, en ampères (A)",
+          "accept_disclaimer": "J'ai lu l'avertissement et les conditions d'utilisation (DISCLAIMER), je les accepte et j'assume seul la responsabilité de ce réglage"
+        }
+      },
+      "logging": {
+        "title": "Journal",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'estimation de la taille est en bas de page : si vous changez quelque chose, « Valider » la met d'abord à jour, un second clic enregistre.",
+        "sections": {
+          "what": {
+            "name": "📋 Quoi enregistrer",
+            "data": {
+              "log_fields": "Données à journaliser",
+              "log_language": "Langue du journal"
+            },
+            "data_description": {
+              "log_fields": "Cochez les valeurs à enregistrer à chaque ligne du journal.",
+              "log_language": "Langue des en-têtes de colonnes, des événements et des statuts. En français et en espagnol, les nombres s'écrivent avec une virgule, pour Excel. Changer de langue démarre un nouveau fichier ; l'ancien est conservé."
+            }
+          },
+          "when": {
+            "name": "⏰ Quand enregistrer",
+            "data": {
+              "log_times": "Journaliser à heures fixes",
+              "log_on_session": "Journaliser au début et à la fin de charge",
+              "log_every": "Journaliser à intervalle régulier"
+            },
+            "data_description": {
+              "log_times": "Heures fixes, séparées par des virgules. Exemple : 08:00, 13:00, 20:00. Laisser vide pour aucune.",
+              "log_on_session": "Ajoute une ligne quand une charge commence et quand elle se termine.",
+              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé."
+            }
+          },
+          "keep": {
+            "name": "🗂️ Combien de temps garder",
+            "data": {
+              "log_retention": "Durée",
+              "log_retention_unit": "Unité"
+            },
+            "data_description": {
+              "log_retention": "Combien de temps garder les lignes, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création."
+            }
+          },
+          "alert": {
+            "name": "🔔 Alerte de taille",
+            "data": {
+              "log_max_size_mb": "Alerter si le journal dépasse (0 = jamais)"
+            },
+            "data_description": {
+              "log_max_size_mb": "Au-delà de cette taille, une réparation apparaît dans Paramètres > Corrections : télécharger une copie, relever le seuil ou raccourcir la conservation. 0 = jamais."
+            }
+          },
+          "estimate_empty": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Rien ne sera enregistré : aucune donnée n'est cochée, ou aucun moment d'enregistrement n'est choisi."
+          },
+          "estimate_kept_over": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   ⚠️ Aujourd'hui il fait déjà {size} Mo, plus que le seuil d'alerte ({limit} Mo) : l'alerte est active."
+          },
+          "estimate_kept_overdown": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   ⚠️ Aujourd'hui il fait {size} Mo, plus que le seuil d'alerte ({limit} Mo). Il redescendra tout seul à mesure que les vieilles lignes sont effacées."
+          },
+          "estimate_kept_off": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔕 Pas d'alerte de taille."
+          },
+          "estimate_kept_never": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il n'atteindra donc jamais le seuil d'alerte ({limit} Mo)."
+          },
+          "estimate_kept_days": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {days} jours."
+          },
+          "estimate_kept_years": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
+          },
+          "estimate_forever_over": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   ⚠️ Aujourd'hui il fait déjà {size} Mo, plus que le seuil d'alerte ({limit} Mo) : l'alerte est active."
+          },
+          "estimate_forever_off": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔕 Pas d'alerte de taille."
+          },
+          "estimate_forever_days": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {days} jours."
+          },
+          "estimate_forever_years": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
+          }
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pas de réponse Modbus à cette adresse. Vérifiez l'IP, que Modbus TCP est activé et que 2 autres clients ne sont pas déjà connectés.",
+      "not_anker": "L'appareil répond mais ne ressemble pas à une borne Anker SOLIX V1.",
+      "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
+      "interval_too_short": "L'intervalle minimum est d'une minute.",
+      "invalid_times": "Utilisez HH:MM séparés par des virgules.",
+      "estimate_updated": "ℹ️ Estimation mise à jour en bas de page. Cliquez à nouveau sur « Valider » pour enregistrer."
+    },
+    "abort": {
+      "already_configured": "Cette borne est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "Que voulez-vous régler ?",
+        "menu_options": {
+          "limit": "Intensité maximale (sécurité)",
+          "logging": "Journal : quoi, quand, combien de temps",
+          "advanced": "Avancé"
+        }
+      },
+      "limit": {
+        "title": "Intensité maximale de charge",
+        "description": "⚠️ **Avertissement de sécurité.** L'intensité maximale de charge doit être adaptée à VOTRE installation électrique : section du câble, disjoncteur dédié, différentiel (type A / VE) et puissance de votre abonnement. Un réglage supérieur à ce que supporte l'installation peut faire disjoncter, échauffer les câbles et provoquer un incendie. Faites-la valider par un électricien qualifié. **Vous êtes seul responsable de ce réglage** ; dans les limites permises par la loi, les auteurs de cette intégration ne sont pas responsables des conséquences de ce réglage. Plage de la borne : 6 – 32 A. Repères en monophasé 230 V : 10 A ≈ 2,3 kW, 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW.\n\n↕️ **Plus l'intensité est basse, plus la marge de sécurité est grande** (moins d'échauffement des câbles et des protections) **et plus la charge est lente** ; plus elle est haute, plus la charge est rapide mais plus l'installation est sollicitée. En cas de doute, choisissez une valeur basse. Une valeur basse ne rend pas sûre une installation non conforme. Baisser la limite ne demande pas de nouvelle validation ; l'augmenter, oui.\n\n🔌 **Important :** réglez aussi la limite d'intensité dans l'application Anker. Si Home Assistant s'arrête ou perd la connexion plus de 2 minutes, la borne reprend ses propres réglages (jusqu'à sa puissance maximale) et seule cette limite s'applique.\n\nCette intégration est **non officielle**, non affiliée à Anker et non approuvée par Anker. Elle est fournie gratuitement, **« en l'état », sans aucune garantie** ; dans les limites permises par la loi, ses auteurs ne sont responsables d'aucun dommage (matériel, incendie, véhicule, installation, garantie, surcoût). Le plafond d'intensité est une aide logicielle, pas un dispositif de sécurité. Non destinée aux bornes ouvertes au public ni à un usage professionnel. Conditions complètes : DISCLAIMER.md dans le dépôt de l'intégration.\n\nℹ️ Cette intégration utilise uniquement l'interface Modbus TCP fournie par Anker. Testée en monophasé seulement : le **triphasé n'a pas été testé**.",
+        "data": {
+          "max_current": "Intensité maximale de charge, en ampères (A)",
+          "accept_disclaimer": "J'ai lu l'avertissement et les conditions d'utilisation (DISCLAIMER), je les accepte et j'assume seul la responsabilité de ce réglage"
+        },
+        "data_description": {
+          "max_current": "La borne n'est jamais autorisée au-dessus de cette intensité, même quand elle se remet seule à pleine puissance.",
+          "accept_disclaimer": "Obligatoire si vous augmentez la limite."
+        }
+      },
+      "logging": {
+        "title": "Journal",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'estimation de la taille est en bas de page : si vous changez quelque chose, « Valider » la met d'abord à jour, un second clic enregistre.",
+        "sections": {
+          "what": {
+            "name": "📋 Quoi enregistrer",
+            "data": {
+              "log_fields": "Données à journaliser",
+              "log_language": "Langue du journal"
+            },
+            "data_description": {
+              "log_fields": "Cochez les valeurs à enregistrer à chaque ligne du journal.",
+              "log_language": "Langue des en-têtes de colonnes, des événements et des statuts. En français et en espagnol, les nombres s'écrivent avec une virgule, pour Excel. Changer de langue démarre un nouveau fichier ; l'ancien est conservé."
+            }
+          },
+          "when": {
+            "name": "⏰ Quand enregistrer",
+            "data": {
+              "log_times": "Journaliser à heures fixes",
+              "log_on_session": "Journaliser au début et à la fin de charge",
+              "log_every": "Journaliser à intervalle régulier"
+            },
+            "data_description": {
+              "log_times": "Heures fixes, séparées par des virgules. Exemple : 08:00, 13:00, 20:00. Laisser vide pour aucune.",
+              "log_on_session": "Ajoute une ligne quand une charge commence et quand elle se termine.",
+              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé."
+            }
+          },
+          "keep": {
+            "name": "🗂️ Combien de temps garder",
+            "data": {
+              "log_retention": "Durée",
+              "log_retention_unit": "Unité"
+            },
+            "data_description": {
+              "log_retention": "Combien de temps garder les lignes, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création."
+            }
+          },
+          "alert": {
+            "name": "🔔 Alerte de taille",
+            "data": {
+              "log_max_size_mb": "Alerter si le journal dépasse (0 = jamais)"
+            },
+            "data_description": {
+              "log_max_size_mb": "Au-delà de cette taille, une réparation apparaît dans Paramètres > Corrections : télécharger une copie, relever le seuil ou raccourcir la conservation. 0 = jamais."
+            }
+          },
+          "estimate_empty": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Rien ne sera enregistré : aucune donnée n'est cochée, ou aucun moment d'enregistrement n'est choisi."
+          },
+          "estimate_kept_over": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   ⚠️ Aujourd'hui il fait déjà {size} Mo, plus que le seuil d'alerte ({limit} Mo) : l'alerte est active."
+          },
+          "estimate_kept_overdown": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   ⚠️ Aujourd'hui il fait {size} Mo, plus que le seuil d'alerte ({limit} Mo). Il redescendra tout seul à mesure que les vieilles lignes sont effacées."
+          },
+          "estimate_kept_off": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔕 Pas d'alerte de taille."
+          },
+          "estimate_kept_never": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il n'atteindra donc jamais le seuil d'alerte ({limit} Mo)."
+          },
+          "estimate_kept_days": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {days} jours."
+          },
+          "estimate_kept_years": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal fera au plus ≈ {full} Mo : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et efface au fur et à mesure celles plus vieilles que la durée choisie.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
+          },
+          "estimate_forever_over": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   ⚠️ Aujourd'hui il fait déjà {size} Mo, plus que le seuil d'alerte ({limit} Mo) : l'alerte est active."
+          },
+          "estimate_forever_off": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔕 Pas d'alerte de taille."
+          },
+          "estimate_forever_days": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {days} jours."
+          },
+          "estimate_forever_years": {
+            "name": "📊 Taille estimée du journal",
+            "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
+          }
+        }
+      },
+      "advanced": {
+        "title": "Avancé",
+        "data": {
+          "scan_interval": "Intervalle de rafraîchissement"
+        },
+        "data_description": {
+          "scan_interval": "Fréquence de lecture de la borne. 10 s convient à la plupart des usages."
+        }
+      }
+    },
+    "error": {
+      "invalid_times": "Utilisez HH:MM séparés par des virgules.",
+      "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
+      "interval_too_short": "L'intervalle minimum est d'une minute.",
+      "estimate_updated": "ℹ️ Estimation mise à jour en bas de page. Cliquez à nouveau sur « Valider » pour enregistrer."
+    }
+  },
+  "selector": {
+    "log_fields": {
+      "options": {
+        "status": "Statut",
+        "power": "Puissance de charge",
+        "power_l1": "Puissance L1",
+        "power_l2": "Puissance L2",
+        "power_l3": "Puissance L3",
+        "current_l1": "Intensité L1",
+        "current_l2": "Intensité L2",
+        "current_l3": "Intensité L3",
+        "voltage_l1": "Tension L1",
+        "voltage_l2": "Tension L2",
+        "voltage_l3": "Tension L3",
+        "current_setpoint": "Intensité max de charge",
+        "max_power_configured": "Puissance max configurée",
+        "peak_power": "Puissance max atteinte (session)",
+        "session_energy": "Énergie de la session",
+        "session_duration": "Durée de la session",
+        "temperature": "Température relais"
+      }
+    },
+    "retention_unit": {
+      "options": {
+        "days": "jours",
+        "weeks": "semaines",
+        "years": "années"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Statut",
+        "state": {
+          "idle": "Au repos",
+          "preparing": "Préparation",
+          "charging": "En charge",
+          "charger_paused": "En pause (borne)",
+          "vehicle_paused": "En pause (véhicule)",
+          "charging_completed": "Charge terminée",
+          "reserving": "Réservée",
+          "disabled": "Désactivée",
+          "error": "Erreur"
+        }
+      },
+      "power": {
+        "name": "Puissance de charge"
+      },
+      "power_l1": {
+        "name": "Puissance L1"
+      },
+      "power_l2": {
+        "name": "Puissance L2"
+      },
+      "power_l3": {
+        "name": "Puissance L3"
+      },
+      "current_l1": {
+        "name": "Intensité L1"
+      },
+      "current_l2": {
+        "name": "Intensité L2"
+      },
+      "current_l3": {
+        "name": "Intensité L3"
+      },
+      "voltage_l1": {
+        "name": "Tension L1"
+      },
+      "voltage_l2": {
+        "name": "Tension L2"
+      },
+      "voltage_l3": {
+        "name": "Tension L3"
+      },
+      "max_power_configured": {
+        "name": "Puissance max configurée"
+      },
+      "peak_power": {
+        "name": "Puissance max atteinte (session)"
+      },
+      "session_energy": {
+        "name": "Énergie de la session"
+      },
+      "session_duration": {
+        "name": "Durée de la session"
+      },
+      "temperature": {
+        "name": "Température relais"
+      },
+      "cp_signal": {
+        "name": "Signal CP",
+        "state": {
+          "a_12v": "A – 12 V (no car)",
+          "b1_9v": "B1 – 9 V",
+          "b2_9v": "B2 – 9 V",
+          "c1_6v": "C1 – 6 V",
+          "c2_6v": "C2 – 6 V",
+          "error": "Error",
+          "d1_3v": "D1 – 3 V",
+          "d2_3v": "D2 – 3 V",
+          "e_0v": "E – 0 V",
+          "f_minus_12v": "F – −12 V"
+        }
+      },
+      "rated_power": {
+        "name": "Puissance nominale"
+      },
+      "modbus_timeout": {
+        "name": "Délai Modbus"
+      },
+      "log_size_kb": {
+        "name": "Taille du journal"
+      }
+    },
+    "number": {
+      "max_current": {
+        "name": "Intensité max de charge"
+      },
+      "max_power": {
+        "name": "Puissance max de charge (équivalent)"
+      }
+    },
+    "switch": {
+      "charging": {
+        "name": "Recharge"
+      }
+    },
+    "button": {
+      "open_log": {
+        "name": "Ouvrir le journal"
+      }
+    }
+  },
+  "issues": {
+    "log_size": {
+      "title": "Journal Anker SOLIX volumineux : {size} Mo (seuil {limit} Mo)",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Le journal dépasse le seuil choisi",
+            "description": "Le journal pèse **{size} Mo**, au-delà du seuil de **{limit} Mo**. Rien n'est perdu : l'enregistrement continue.\n\n**Gardez une copie d'abord** : [⬇️ télécharger le journal]({url}) (lien valable 1 h).\n\nPuis choisissez :",
+            "menu_options": {
+              "raise": "📈 Relever le seuil d'alerte",
+              "retention": "🗂️ Raccourcir la durée de conservation"
+            }
+          },
+          "raise": {
+            "title": "Nouveau seuil d'alerte",
+            "description": "Le journal pèse actuellement {size} Mo. Le nouveau seuil doit être plus grand ; il reste modifiable dans Configurer > Journal.",
+            "data": {
+              "log_max_size_mb": "Nouveau seuil"
+            }
+          },
+          "retention": {
+            "title": "Durée de conservation",
+            "description": "⚠️ Les lignes plus anciennes que cette durée seront **supprimées** du journal. Téléchargez une copie avant si vous voulez les garder.",
+            "data": {
+              "log_retention": "Durée",
+              "log_retention_unit": "Unité"
+            }
+          }
+        },
+        "error": {
+          "too_small": "Le seuil doit être plus grand que la taille actuelle du journal."
+        },
+        "abort": {
+          "entry_removed": "L'intégration a été supprimée : il n'y a plus rien à corriger."
+        }
+      }
+    }
+  }
+}

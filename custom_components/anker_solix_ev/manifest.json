@@ -1,0 +1,20 @@
+{
+  "domain": "anker_solix_ev",
+  "name": "Anker SOLIX EV Charger (Modbus)",
+  "codeowners": [
+    "@VictorLzm"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "repairs"
+  ],
+  "documentation": "https://github.com/VictorLzm/ha-anker-solix-ev-modbus",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/VictorLzm/ha-anker-solix-ev-modbus/issues",
+  "requirements": [
+    "pymodbus>=3.10"
+  ],
+  "version": "0.1.0b1"
+}

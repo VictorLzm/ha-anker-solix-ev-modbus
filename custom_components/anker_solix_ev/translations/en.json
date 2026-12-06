@@ -1,0 +1,432 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anker SOLIX EV Charger",
+        "description": "Enable Modbus TCP in the Anker app (charger > Settings > Integrations), then enter the IP it shows. The charger accepts only 2 Modbus clients at once.",
+        "data": {
+          "host": "Charger IP address",
+          "port": "Port"
+        }
+      },
+      "limit": {
+        "title": "Maximum charging current",
+        "description": "⚠️ **Safety warning.** The maximum charging current must suit YOUR electrical installation: cable cross-section, dedicated circuit breaker, RCD (type A / EV), and the power of your electricity contract. A setting above what your installation can carry can trip breakers, overheat cables and start a fire. Have it checked by a qualified electrician. **You alone are responsible for this setting**; to the extent permitted by law, the authors of this integration are not liable for the consequences of this setting. Charger range: 6 – 32 A. Single-phase 230 V guide: 10 A ≈ 2.3 kW, 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW.\n\n↕️ **The lower the current, the wider the safety margin** (cables and protective devices heat up less) **and the slower the charge**; the higher it is, the faster the charge but the more the installation is stressed. When in doubt, choose a low value. A low value does not make a non-compliant installation safe. Lowering the limit needs no new acceptance; raising it does.\n\n🔌 **Important:** also set the current limit in the Anker app. If Home Assistant stops or loses the connection for more than 2 minutes, the charger reverts to its own settings (up to its maximum power) and only that limit applies.\n\nThis is an **unofficial** integration, not affiliated with or endorsed by Anker. It is provided free of charge, **\"as is\", without any warranty**; to the extent permitted by law, its authors are not liable for any damage (property, fire, vehicle, installation, warranty, cost). The current limit is a software aid, not a safety device. Not intended for public charging points or professional use. Full terms: DISCLAIMER.md in the integration's repository.\n\nℹ️ This integration only uses the Modbus TCP interface provided by Anker. Tested on single-phase only: **three-phase has not been tested**.",
+        "data": {
+          "max_current": "Maximum charging current, in amperes (A)",
+          "accept_disclaimer": "I have read the warning and the terms of use (DISCLAIMER), I accept them and take sole responsibility for this setting"
+        }
+      },
+      "logging": {
+        "title": "Log",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The size estimate is at the bottom of the page: if you change something, Submit updates it first, a second click saves.",
+        "sections": {
+          "what": {
+            "name": "📋 What to record",
+            "data": {
+              "log_fields": "Data to log",
+              "log_language": "Log language"
+            },
+            "data_description": {
+              "log_fields": "Tick the values to record on each log line.",
+              "log_language": "Language of column headers, events and statuses. In French and Spanish, numbers use a decimal comma, for Excel. Changing the language starts a new file; the old one is kept."
+            }
+          },
+          "when": {
+            "name": "⏰ When to record",
+            "data": {
+              "log_times": "Log at fixed times",
+              "log_on_session": "Log at charge start and end",
+              "log_every": "Log at a regular interval"
+            },
+            "data_description": {
+              "log_times": "Fixed times, comma-separated. Example: 08:00, 13:00, 20:00. Leave empty for none.",
+              "log_on_session": "Adds a line when a charge starts and when it ends.",
+              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off."
+            }
+          },
+          "keep": {
+            "name": "🗂️ How long to keep it",
+            "data": {
+              "log_retention": "Duration",
+              "log_retention_unit": "Unit"
+            },
+            "data_description": {
+              "log_retention": "How long lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+            }
+          },
+          "alert": {
+            "name": "🔔 Size alert",
+            "data": {
+              "log_max_size_mb": "Alert when the log exceeds (0 = never)"
+            },
+            "data_description": {
+              "log_max_size_mb": "Above this size, a repair appears in Settings > Repairs: download a copy, raise the threshold or shorten the retention. 0 = never."
+            }
+          },
+          "estimate_empty": {
+            "name": "📊 Estimated log size",
+            "description": "Nothing will be logged: no data is ticked, or no time to log is chosen."
+          },
+          "estimate_kept_over": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   ⚠️ Today it is already {size} MB, more than the alert threshold ({limit} MB): the alert is on."
+          },
+          "estimate_kept_overdown": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   ⚠️ Today it is {size} MB, more than the alert threshold ({limit} MB). It will shrink by itself as old rows are deleted."
+          },
+          "estimate_kept_off": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔕 No size alert."
+          },
+          "estimate_kept_never": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 So it will never reach the alert threshold ({limit} MB)."
+          },
+          "estimate_kept_days": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {days} days."
+          },
+          "estimate_kept_years": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
+          },
+          "estimate_forever_over": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   ⚠️ Today it is already {size} MB, more than the alert threshold ({limit} MB): the alert is on."
+          },
+          "estimate_forever_off": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔕 No size alert."
+          },
+          "estimate_forever_days": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {days} days."
+          },
+          "estimate_forever_years": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
+          }
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No Modbus answer at this address. Check the IP, that Modbus TCP is on, and that no 2 other clients are connected.",
+      "not_anker": "The device answered but does not look like an Anker SOLIX V1 charger.",
+      "disclaimer_required": "You must accept the warning to continue.",
+      "interval_too_short": "The minimum interval is one minute.",
+      "invalid_times": "Use HH:MM separated by commas.",
+      "estimate_updated": "ℹ️ Estimate updated at the bottom of the page. Click Submit again to save."
+    },
+    "abort": {
+      "already_configured": "This charger is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "What do you want to set?",
+        "menu_options": {
+          "limit": "Maximum current (safety)",
+          "logging": "Log: what, when, how long",
+          "advanced": "Advanced"
+        }
+      },
+      "limit": {
+        "title": "Maximum charging current",
+        "description": "⚠️ **Safety warning.** The maximum charging current must suit YOUR electrical installation: cable cross-section, dedicated circuit breaker, RCD (type A / EV), and the power of your electricity contract. A setting above what your installation can carry can trip breakers, overheat cables and start a fire. Have it checked by a qualified electrician. **You alone are responsible for this setting**; to the extent permitted by law, the authors of this integration are not liable for the consequences of this setting. Charger range: 6 – 32 A. Single-phase 230 V guide: 10 A ≈ 2.3 kW, 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW.\n\n↕️ **The lower the current, the wider the safety margin** (cables and protective devices heat up less) **and the slower the charge**; the higher it is, the faster the charge but the more the installation is stressed. When in doubt, choose a low value. A low value does not make a non-compliant installation safe. Lowering the limit needs no new acceptance; raising it does.\n\n🔌 **Important:** also set the current limit in the Anker app. If Home Assistant stops or loses the connection for more than 2 minutes, the charger reverts to its own settings (up to its maximum power) and only that limit applies.\n\nThis is an **unofficial** integration, not affiliated with or endorsed by Anker. It is provided free of charge, **\"as is\", without any warranty**; to the extent permitted by law, its authors are not liable for any damage (property, fire, vehicle, installation, warranty, cost). The current limit is a software aid, not a safety device. Not intended for public charging points or professional use. Full terms: DISCLAIMER.md in the integration's repository.\n\nℹ️ This integration only uses the Modbus TCP interface provided by Anker. Tested on single-phase only: **three-phase has not been tested**.",
+        "data": {
+          "max_current": "Maximum charging current, in amperes (A)",
+          "accept_disclaimer": "I have read the warning and the terms of use (DISCLAIMER), I accept them and take sole responsibility for this setting"
+        },
+        "data_description": {
+          "max_current": "The charger is never allowed above this current, even after it resets itself to full power.",
+          "accept_disclaimer": "Required when you raise the limit."
+        }
+      },
+      "logging": {
+        "title": "Log",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The size estimate is at the bottom of the page: if you change something, Submit updates it first, a second click saves.",
+        "sections": {
+          "what": {
+            "name": "📋 What to record",
+            "data": {
+              "log_fields": "Data to log",
+              "log_language": "Log language"
+            },
+            "data_description": {
+              "log_fields": "Tick the values to record on each log line.",
+              "log_language": "Language of column headers, events and statuses. In French and Spanish, numbers use a decimal comma, for Excel. Changing the language starts a new file; the old one is kept."
+            }
+          },
+          "when": {
+            "name": "⏰ When to record",
+            "data": {
+              "log_times": "Log at fixed times",
+              "log_on_session": "Log at charge start and end",
+              "log_every": "Log at a regular interval"
+            },
+            "data_description": {
+              "log_times": "Fixed times, comma-separated. Example: 08:00, 13:00, 20:00. Leave empty for none.",
+              "log_on_session": "Adds a line when a charge starts and when it ends.",
+              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off."
+            }
+          },
+          "keep": {
+            "name": "🗂️ How long to keep it",
+            "data": {
+              "log_retention": "Duration",
+              "log_retention_unit": "Unit"
+            },
+            "data_description": {
+              "log_retention": "How long lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+            }
+          },
+          "alert": {
+            "name": "🔔 Size alert",
+            "data": {
+              "log_max_size_mb": "Alert when the log exceeds (0 = never)"
+            },
+            "data_description": {
+              "log_max_size_mb": "Above this size, a repair appears in Settings > Repairs: download a copy, raise the threshold or shorten the retention. 0 = never."
+            }
+          },
+          "estimate_empty": {
+            "name": "📊 Estimated log size",
+            "description": "Nothing will be logged: no data is ticked, or no time to log is chosen."
+          },
+          "estimate_kept_over": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   ⚠️ Today it is already {size} MB, more than the alert threshold ({limit} MB): the alert is on."
+          },
+          "estimate_kept_overdown": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   ⚠️ Today it is {size} MB, more than the alert threshold ({limit} MB). It will shrink by itself as old rows are deleted."
+          },
+          "estimate_kept_off": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔕 No size alert."
+          },
+          "estimate_kept_never": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 So it will never reach the alert threshold ({limit} MB)."
+          },
+          "estimate_kept_days": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {days} days."
+          },
+          "estimate_kept_years": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log will be at most ≈ {full} MB: it adds ≈ {rows} rows a day (if you charge once a day) and deletes rows older than the chosen retention as it goes.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
+          },
+          "estimate_forever_over": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   ⚠️ Today it is already {size} MB, more than the alert threshold ({limit} MB): the alert is on."
+          },
+          "estimate_forever_off": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔕 No size alert."
+          },
+          "estimate_forever_days": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {days} days."
+          },
+          "estimate_forever_years": {
+            "name": "📊 Estimated log size",
+            "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
+          }
+        }
+      },
+      "advanced": {
+        "title": "Advanced",
+        "data": {
+          "scan_interval": "Refresh interval"
+        },
+        "data_description": {
+          "scan_interval": "How often the charger is read. 10 s suits most uses."
+        }
+      }
+    },
+    "error": {
+      "invalid_times": "Use HH:MM separated by commas.",
+      "disclaimer_required": "You must accept the warning to continue.",
+      "interval_too_short": "The minimum interval is one minute.",
+      "estimate_updated": "ℹ️ Estimate updated at the bottom of the page. Click Submit again to save."
+    }
+  },
+  "selector": {
+    "log_fields": {
+      "options": {
+        "status": "Status",
+        "power": "Charging power",
+        "power_l1": "Power L1",
+        "power_l2": "Power L2",
+        "power_l3": "Power L3",
+        "current_l1": "Current L1",
+        "current_l2": "Current L2",
+        "current_l3": "Current L3",
+        "voltage_l1": "Voltage L1",
+        "voltage_l2": "Voltage L2",
+        "voltage_l3": "Voltage L3",
+        "current_setpoint": "Max charging current",
+        "max_power_configured": "Configured max power",
+        "peak_power": "Peak power (session)",
+        "session_energy": "Session energy",
+        "session_duration": "Session duration",
+        "temperature": "Relay temperature"
+      }
+    },
+    "retention_unit": {
+      "options": {
+        "days": "days",
+        "weeks": "weeks",
+        "years": "years"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Idle",
+          "preparing": "Preparing",
+          "charging": "Charging",
+          "charger_paused": "Paused by charger",
+          "vehicle_paused": "Paused by vehicle",
+          "charging_completed": "Completed",
+          "reserving": "Reserved",
+          "disabled": "Disabled",
+          "error": "Error"
+        }
+      },
+      "power": {
+        "name": "Charging power"
+      },
+      "power_l1": {
+        "name": "Power L1"
+      },
+      "power_l2": {
+        "name": "Power L2"
+      },
+      "power_l3": {
+        "name": "Power L3"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "max_power_configured": {
+        "name": "Configured max power"
+      },
+      "peak_power": {
+        "name": "Peak power (session)"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "session_duration": {
+        "name": "Session duration"
+      },
+      "temperature": {
+        "name": "Relay temperature"
+      },
+      "cp_signal": {
+        "name": "CP signal",
+        "state": {
+          "a_12v": "A – 12 V (no car)",
+          "b1_9v": "B1 – 9 V",
+          "b2_9v": "B2 – 9 V",
+          "c1_6v": "C1 – 6 V",
+          "c2_6v": "C2 – 6 V",
+          "error": "Error",
+          "d1_3v": "D1 – 3 V",
+          "d2_3v": "D2 – 3 V",
+          "e_0v": "E – 0 V",
+          "f_minus_12v": "F – −12 V"
+        }
+      },
+      "rated_power": {
+        "name": "Rated power"
+      },
+      "modbus_timeout": {
+        "name": "Modbus timeout"
+      },
+      "log_size_kb": {
+        "name": "Log file size"
+      }
+    },
+    "number": {
+      "max_current": {
+        "name": "Max charging current"
+      },
+      "max_power": {
+        "name": "Max charging power (equivalent)"
+      }
+    },
+    "switch": {
+      "charging": {
+        "name": "Charging"
+      }
+    },
+    "button": {
+      "open_log": {
+        "name": "Open the log"
+      }
+    }
+  },
+  "issues": {
+    "log_size": {
+      "title": "Large Anker SOLIX log: {size} MB (threshold {limit} MB)",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "The log is above your threshold",
+            "description": "The log is **{size} MB**, above the **{limit} MB** threshold. Nothing is lost: logging continues.\n\n**Keep a copy first**: [⬇️ download the log]({url}) (link valid for 1 hour).\n\nThen choose:",
+            "menu_options": {
+              "raise": "📈 Raise the alert threshold",
+              "retention": "🗂️ Shorten the retention"
+            }
+          },
+          "raise": {
+            "title": "New alert threshold",
+            "description": "The log is currently {size} MB. The new threshold must be larger; you can change it later in Configure > Log.",
+            "data": {
+              "log_max_size_mb": "New threshold"
+            }
+          },
+          "retention": {
+            "title": "Retention",
+            "description": "⚠️ Rows older than this will be **deleted** from the log. Download a copy first if you want to keep them.",
+            "data": {
+              "log_retention": "Duration",
+              "log_retention_unit": "Unit"
+            }
+          }
+        },
+        "error": {
+          "too_small": "The threshold must be larger than the current log size."
+        },
+        "abort": {
+          "entry_removed": "The integration was removed: there is nothing left to fix."
+        }
+      }
+    }
+  }
+}
