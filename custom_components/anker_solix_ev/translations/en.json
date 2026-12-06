@@ -108,6 +108,12 @@
             "name": "📊 Estimated log size",
             "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
           }
+        },
+        "data": {
+          "recalculate": "🔄 Only recalculate the estimate (don't save)"
+        },
+        "data_description": {
+          "recalculate": "Tick after changing settings, then click Submit: the estimate above is recalculated and nothing is saved. Leave unticked to save straight away."
         }
       }
     },
@@ -117,7 +123,7 @@
       "disclaimer_required": "You must accept the warning to continue.",
       "interval_too_short": "The minimum interval is one minute.",
       "invalid_times": "Use HH:MM separated by commas.",
-      "estimate_updated": "ℹ️ Estimate updated at the bottom of the page. Click Submit again to save."
+      "estimate_updated": "ℹ️ Estimate recalculated with your changes, nothing saved yet. Check it at the bottom of the page, then click Submit to save."
     },
     "abort": {
       "already_configured": "This charger is already set up."
@@ -237,6 +243,12 @@
             "name": "📊 Estimated log size",
             "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
           }
+        },
+        "data": {
+          "recalculate": "🔄 Only recalculate the estimate (don't save)"
+        },
+        "data_description": {
+          "recalculate": "Tick after changing settings, then click Submit: the estimate above is recalculated and nothing is saved. Leave unticked to save straight away."
         }
       },
       "advanced": {
@@ -253,7 +265,7 @@
       "invalid_times": "Use HH:MM separated by commas.",
       "disclaimer_required": "You must accept the warning to continue.",
       "interval_too_short": "The minimum interval is one minute.",
-      "estimate_updated": "ℹ️ Estimate updated at the bottom of the page. Click Submit again to save."
+      "estimate_updated": "ℹ️ Estimate recalculated with your changes, nothing saved yet. Check it at the bottom of the page, then click Submit to save."
     }
   },
   "selector": {

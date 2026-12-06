@@ -38,7 +38,7 @@ Réglé à l'installation, puis dans **Configurer > Journal**. Pour l'ouvrir : b
 - Toutes les X minutes / heures / jours, et/ou à heures fixes (`08:00, 13:00, 20:00`), et/ou au début et à la fin de chaque charge.
 - Conservation X jours / semaines / années, ou `0` = depuis la création.
 - Langue du journal : anglais, français ou espagnol (en-têtes, événements, statuts ; virgule décimale en français et en espagnol, pour Excel).
-- En bas des réglages du journal, une **estimation de la taille** : lignes par jour, taille maximale avec la conservation choisie, ou Mo par an quand tout est gardé, et jours avant l'alerte. Si vous changez quelque chose, « Valider » la met d'abord à jour, un second clic enregistre.
+- En bas des réglages du journal, une **estimation de la taille** : lignes par jour, taille maximale avec la conservation choisie, ou Mo par an quand tout est gardé, et jours avant l'alerte. Pour la recalculer après un changement, cochez « Recalculer seulement l'estimation » puis « Valider » : rien n'est enregistré tant que la case est cochée.
 - Au-delà de N Mo (20 Mo par défaut), une **réparation** apparaît dans Paramètres > Corrections : télécharger une copie, puis relever le seuil ou raccourcir la conservation en quelques clics. Un capteur « Taille du journal » est là pour vos propres alertes.
 - Si vous changez la liste des données, l'ancien fichier est conservé sous un autre nom.
 

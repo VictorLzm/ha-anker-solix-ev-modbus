@@ -134,34 +134,30 @@ def _nest(opts: dict) -> dict:
     """Flat options -> {box: {field: value}} for the form."""
     return {name: {str(k): opts[str(k)] for k in fields if str(k) in opts} for name, fields in LOG_SECTIONS.items()}
 
-LOG_KEYS = [str(k) for fields in LOG_SECTIONS.values() for k in fields]
-
-
-def _same(a: dict, b: dict | None) -> bool:
-    """Same log settings? Durations compared as time spans (the UI may add seconds: 0)."""
-    def norm(o: dict) -> dict:
-        return {k: timedelta(**o[k]) if k == CONF_LOG_EVERY else o.get(k) for k in LOG_KEYS}
-    return b is not None and norm(a) == norm(b)
+RECALC = "recalculate"
 
 
 def _logging_step(flow, user_input, saved: dict, data, size_kb, save) -> ConfigFlowResult:
-    """One screen. The estimate box at the bottom always describes what Submit will save:
-    a form can't recompute while typing, so a changed form is shown again with its new estimate
-    and the next Submit saves it."""
-    errors, opts = {}, getattr(flow, "_shown", None) or saved
+    """One screen with the size estimate at the bottom. A form can't recompute while typing,
+    so a ticked "recalculate" box shows the estimate for the edited values without saving;
+    unticked, Submit saves at once."""
+    errors, opts = {}, saved
     if user_input is not None:
         log, errors = _check_logging(user_input)
         if not errors:
-            if _same(log, getattr(flow, "_shown", None) or saved):
+            if not user_input.get(RECALC):
                 return save(log)
             opts, errors = {**saved, **log}, {"base": "estimate_updated"}
-    flow._shown = opts
     # The box's text depends on the situation (kept or forever, alert soon/never/passed): one key each.
     info = estimate(opts, data, size_kb)
-    schema = LOGGING_SCHEMA.extend({vol.Optional(info.pop("key")): section(vol.Schema({}), {"collapsed": False})})
+    schema = LOGGING_SCHEMA.extend({
+        vol.Optional(info.pop("key")): section(vol.Schema({}), {"collapsed": False}),
+        vol.Optional(RECALC, default=False): sel.BooleanSelector(),
+    })
+    shown = {**(user_input or _nest(opts)), RECALC: False}  # unticked again: the next Submit saves
     return flow.async_show_form(
         step_id="logging", errors=errors,
-        data_schema=flow.add_suggested_values_to_schema(schema, user_input or _nest(opts)),
+        data_schema=flow.add_suggested_values_to_schema(schema, shown),
         description_placeholders=info,
     )
 
