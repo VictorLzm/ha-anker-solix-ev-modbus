@@ -100,6 +100,7 @@ def test_disclaimer_history():
     ui = lambda amps, accept, app=16: {"max_current": amps, "accept_disclaimer": accept, "app_limit": app}
     out, err = _check_limit(ui(20, False), {"max_current": 16})
     assert err  # raising without accepting is refused
+    assert _check_limit(ui(16, True, app=32), {})[1] == {"app_limit": "app_above_limit"}  # app above HA's limit
     old = {"max_current": 16, ACCEPTED_AT: "2026-12-01T00:00:00+00:00", TERMS: "2026-12-05c"}
     out, _ = _check_limit(ui(20, True), old)
     assert [h["max_current"] for h in out[HISTORY]] == [16, 20]  # earlier acceptance kept
@@ -167,6 +168,28 @@ def test_no_log_row_when_offline():
     lg.coord.last_update_success = True
     DataLogger._log(lg, "scheduled")
     assert len(tasks) == 1 and tasks[0][2] == 1000
+
+
+
+def test_setup_failure_closes_client():
+    """The charger takes only two Modbus clients: a failed setup must not leave one open for the retry."""
+    import asyncio
+    import anker_solix_ev as integ
+    closed = []
+
+    class FakeCoord:
+        def __init__(self, hass, entry): pass
+        async def async_config_entry_first_refresh(self): raise RuntimeError("charger offline")
+        async def async_close(self): closed.append(True)
+
+    real, integ.AnkerCoordinator = integ.AnkerCoordinator, FakeCoord
+    try:
+        asyncio.run(integ.async_setup_entry(SimpleNamespace(http=None), SimpleNamespace()))
+    except RuntimeError:
+        pass
+    finally:
+        integ.AnkerCoordinator = real
+    assert closed == [True]
 
 
 if __name__ == "__main__":

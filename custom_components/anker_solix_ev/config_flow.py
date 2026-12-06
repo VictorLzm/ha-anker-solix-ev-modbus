@@ -221,9 +221,11 @@ def _check_limit(user_input: dict, old: dict) -> tuple[dict, dict]:
     """Raising the limit needs a fresh acceptance; lowering it is always allowed."""
     limit = int(user_input[CONF_MAX_CURRENT])
     accepted = user_input.get(CONF_ACCEPT, False)
+    app = int(user_input[CONF_APP_LIMIT])
+    if app > limit:  # the app limit applies whenever HA is away: it must never be the higher one
+        return {}, {CONF_APP_LIMIT: "app_above_limit"}
     if limit > old.get(CONF_MAX_CURRENT, 0) and not accepted:
         return {}, {CONF_ACCEPT: "disclaimer_required"}
-    app = int(user_input[CONF_APP_LIMIT])
     now = dt_util.utcnow().isoformat()
     out = {CONF_MAX_CURRENT: limit, CONF_APP_LIMIT: app}
     if app != old.get(CONF_APP_LIMIT):  # the user's statement, dated: the limit that applies when HA is away

@@ -120,7 +120,8 @@
       "not_anker": "L'appareil répond mais ne ressemble pas à une borne Anker SOLIX V1.",
       "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
       "interval_too_short": "L'intervalle minimum est d'une minute.",
-      "invalid_times": "Utilisez HH:MM séparés par des virgules."
+      "invalid_times": "Utilisez HH:MM séparés par des virgules.",
+      "app_above_limit": "La limite de l'app Anker dépasse la limite ci-dessus. Baissez-la d'abord dans l'app, puis reportez ici le chiffre affiché."
     },
     "abort": {
       "already_configured": "Cette borne est déjà configurée."
@@ -257,7 +258,8 @@
     "error": {
       "invalid_times": "Utilisez HH:MM séparés par des virgules.",
       "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
-      "interval_too_short": "L'intervalle minimum est d'une minute."
+      "interval_too_short": "L'intervalle minimum est d'une minute.",
+      "app_above_limit": "La limite de l'app Anker dépasse la limite ci-dessus. Baissez-la d'abord dans l'app, puis reportez ici le chiffre affiché."
     }
   },
   "selector": {

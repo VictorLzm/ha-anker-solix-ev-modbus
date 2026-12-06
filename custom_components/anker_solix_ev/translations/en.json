@@ -120,7 +120,8 @@
       "not_anker": "The device answered but does not look like an Anker SOLIX V1 charger.",
       "disclaimer_required": "You must accept the warning to continue.",
       "interval_too_short": "The minimum interval is one minute.",
-      "invalid_times": "Use HH:MM separated by commas."
+      "invalid_times": "Use HH:MM separated by commas.",
+      "app_above_limit": "The Anker app limit is above the limit above. Lower it in the app first, then enter the number it shows here."
     },
     "abort": {
       "already_configured": "This charger is already set up."
@@ -257,7 +258,8 @@
     "error": {
       "invalid_times": "Use HH:MM separated by commas.",
       "disclaimer_required": "You must accept the warning to continue.",
-      "interval_too_short": "The minimum interval is one minute."
+      "interval_too_short": "The minimum interval is one minute.",
+      "app_above_limit": "The Anker app limit is above the limit above. Lower it in the app first, then enter the number it shows here."
     }
   },
   "selector": {
