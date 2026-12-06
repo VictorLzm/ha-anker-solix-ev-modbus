@@ -116,6 +116,16 @@ def test_prune_keeps_unreadable_lines():
         assert p.read_text().splitlines() == ["Date;Event", "01/02/2026 10:00;excel", "2099-01-01T00:00:00+00:00;new"]
 
 
+def test_readme_terms_match_disclaimer():
+    """The folded copy of the terms in each README must stay identical to DISCLAIMER.md."""
+    root = Path(__file__).parents[1]
+    d = (root / "DISCLAIMER.md").read_text(encoding="utf-8")
+    fr = d.split("## Français\n", 1)[1].split("\n---\n", 1)[0].strip()
+    en = d.split("## English\n", 1)[1].strip()
+    for readme, body in (("README.fr.md", fr), ("README.md", en)):
+        assert body.replace("\n### ", "\n#### ") in (root / readme).read_text(encoding="utf-8"), readme
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
