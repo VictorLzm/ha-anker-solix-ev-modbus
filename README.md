@@ -38,7 +38,7 @@ Set at setup, then in **Configure > Log**. Open it with the device's **Open the 
 - Every X minutes / hours / days, and/or at fixed times (`08:00, 13:00, 20:00`), and/or at the start and end of each charge.
 - Keep it for X days / weeks / years, or `0` = since creation.
 - Log language: English, French or Spanish (column headers, events, statuses; decimal comma in French and Spanish, for Excel).
-- At the bottom of the log settings, an **estimate of the log size**: rows a day, maximum size with the chosen retention, or MB per year when everything is kept, and days until the alert. To recalculate it after a change, tick "Only recalculate the estimate" and click Submit: nothing is saved while the box is ticked.
+- At the bottom of the log settings, an **estimate of the log size**: rows a day, maximum size with the chosen retention, or MB per year when everything is kept, and days until the alert. It updates live with every change, before you save.
 - Above N MB (20 MB by default), a **repair** appears in Settings > Repairs: download a copy, then raise the threshold or shorten the retention in a few clicks. A "Log file size" sensor is there for your own alerts.
 - If you change the list of logged data, the previous file is kept under another name.
 

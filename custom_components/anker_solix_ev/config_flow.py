@@ -7,10 +7,14 @@ from typing import Any
 from pymodbus.client import AsyncModbusTcpClient
 import voluptuous as vol
 
+from homeassistant.components import websocket_api
+from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector as sel
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -85,6 +89,10 @@ class AnkerConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     @staticmethod
+    async def async_setup_preview(hass: HomeAssistant) -> None:
+        await _setup_preview(hass)
+
+    @staticmethod
     def async_get_options_flow(entry) -> OptionsFlow:
         return AnkerOptionsFlow()
 
@@ -134,32 +142,67 @@ def _nest(opts: dict) -> dict:
     """Flat options -> {box: {field: value}} for the form."""
     return {name: {str(k): opts[str(k)] for k in fields if str(k) in opts} for name, fields in LOG_SECTIONS.items()}
 
-RECALC = "recalculate"
-
-
 def _logging_step(flow, user_input, saved: dict, data, size_kb, save) -> ConfigFlowResult:
-    """One screen with the size estimate at the bottom. A form can't recompute while typing,
-    so a ticked "recalculate" box shows the estimate for the edited values without saving;
-    unticked, Submit saves at once."""
-    errors, opts = {}, saved
+    """One screen; the size estimate below it follows every change live (see _ws_preview)."""
+    errors = {}
     if user_input is not None:
         log, errors = _check_logging(user_input)
         if not errors:
-            if not user_input.get(RECALC):
-                return save(log)
-            opts, errors = {**saved, **log}, {"base": "estimate_updated"}
-    # The box's text depends on the situation (kept or forever, alert soon/never/passed): one key each.
-    info = estimate(opts, data, size_kb)
-    schema = LOGGING_SCHEMA.extend({
-        vol.Optional(info.pop("key")): section(vol.Schema({}), {"collapsed": False}),
-        vol.Optional(RECALC, default=False): sel.BooleanSelector(),
-    })
-    shown = {**(user_input or _nest(opts)), RECALC: False}  # unticked again: the next Submit saves
+            return save(log)
     return flow.async_show_form(
-        step_id="logging", errors=errors,
-        data_schema=flow.add_suggested_values_to_schema(schema, shown),
-        description_placeholders=info,
+        step_id="logging", errors=errors, preview=DOMAIN,
+        data_schema=flow.add_suggested_values_to_schema(LOGGING_SCHEMA, user_input or _nest(saved)),
     )
+
+
+async def _setup_preview(hass: HomeAssistant) -> None:
+    websocket_api.async_register_command(hass, _ws_preview)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/start_preview",
+    vol.Required("flow_id"): str,
+    vol.Required("flow_type"): vol.Any("config_flow", "options_flow"),
+    vol.Required("user_input"): dict,
+})
+@websocket_api.async_response
+async def _ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """The frontend calls this as the log form is edited; the answer is shown as a row under the form."""
+    category, saved, data, size_kb = "config", {**DEFAULTS}, None, None
+    if msg["flow_type"] == "options_flow":
+        category = "options"
+        entry = hass.config_entries.async_get_entry(hass.config_entries.options.async_get(msg["flow_id"])["handler"])
+        saved = {**DEFAULTS, **entry.options}
+        if coord := getattr(entry, "runtime_data", None):
+            data, size_kb = coord.data, coord.log_size_kb
+    nested = _nest(saved)  # fields the form has not sent yet keep their saved value
+    form = {name: {**nested.get(name, {}), **msg["user_input"].get(name, {})} for name in LOG_SECTIONS}
+    # The profile language when HA has stored it, else the server's (a browser-chosen language is not sent here).
+    profile = (await async_user_store(hass, connection.user.id)).data.get("language") or {}
+    lang = (profile.get("language") if isinstance(profile, dict) else None) or hass.config.language
+    t = await async_get_translations(hass, lang, category, {DOMAIN})
+    base = f"component.{DOMAIN}.{category}"
+    connection.send_result(msg["id"])
+    try:
+        log, errors = _check_logging(form)
+    except (KeyError, TypeError, ValueError):
+        log, errors = {}, {"base": "invalid_times"}
+    if errors:
+        event = {"error": t.get(f"{base}.error.{errors['base']}", errors["base"])}
+    else:
+        info = estimate({**saved, **log}, data, size_kb)
+        key = info.pop("key")
+        # The sentence as the row's name (the wide column), the size as its state.
+        attrs = {"friendly_name": t[f"{base}.step.logging.sections.{key}.description"].format(**info),
+                 "icon": "mdi:file-chart-outline"}
+        if key == "estimate_empty":
+            state = "—"
+        elif "kept" in key:
+            state, attrs["unit_of_measurement"] = info["full"], "MB"
+        else:
+            state, attrs["unit_of_measurement"] = info["year"], "MB/an" if lang.startswith("fr") else "MB/yr"
+        event = {"state": state, "attributes": attrs}
+    connection.send_message(websocket_api.event_message(msg["id"], event))
 
 
 ADVANCED_SCHEMA = vol.Schema({vol.Required(CONF_SCAN_INTERVAL): _num(2, 60, "s")})
@@ -200,6 +243,10 @@ def _check_logging(user_input: dict) -> tuple[dict, dict]:
 
 class AnkerOptionsFlow(OptionsFlow):
     """A menu, so each group of settings is easy to find."""
+
+    @staticmethod
+    async def async_setup_preview(hass: HomeAssistant) -> None:
+        await _setup_preview(hass)
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["limit", "logging", "advanced"])

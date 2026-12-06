@@ -19,7 +19,7 @@
       },
       "logging": {
         "title": "Log",
-        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The size estimate is at the bottom of the page: if you change something, Submit updates it first, a second click saves.",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
         "sections": {
           "what": {
             "name": "📋 What to record",
@@ -108,12 +108,6 @@
             "name": "📊 Estimated log size",
             "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
           }
-        },
-        "data": {
-          "recalculate": "🔄 Only recalculate the estimate (don't save)"
-        },
-        "data_description": {
-          "recalculate": "Tick after changing settings, then click Submit: the estimate above is recalculated and nothing is saved. Leave unticked to save straight away."
         }
       }
     },
@@ -122,8 +116,7 @@
       "not_anker": "The device answered but does not look like an Anker SOLIX V1 charger.",
       "disclaimer_required": "You must accept the warning to continue.",
       "interval_too_short": "The minimum interval is one minute.",
-      "invalid_times": "Use HH:MM separated by commas.",
-      "estimate_updated": "ℹ️ Estimate recalculated with your changes, nothing saved yet. Check it at the bottom of the page, then click Submit to save."
+      "invalid_times": "Use HH:MM separated by commas."
     },
     "abort": {
       "already_configured": "This charger is already set up."
@@ -154,7 +147,7 @@
       },
       "logging": {
         "title": "Log",
-        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The size estimate is at the bottom of the page: if you change something, Submit updates it first, a second click saves.",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
         "sections": {
           "what": {
             "name": "📋 What to record",
@@ -243,12 +236,6 @@
             "name": "📊 Estimated log size",
             "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
           }
-        },
-        "data": {
-          "recalculate": "🔄 Only recalculate the estimate (don't save)"
-        },
-        "data_description": {
-          "recalculate": "Tick after changing settings, then click Submit: the estimate above is recalculated and nothing is saved. Leave unticked to save straight away."
         }
       },
       "advanced": {
@@ -264,8 +251,7 @@
     "error": {
       "invalid_times": "Use HH:MM separated by commas.",
       "disclaimer_required": "You must accept the warning to continue.",
-      "interval_too_short": "The minimum interval is one minute.",
-      "estimate_updated": "ℹ️ Estimate recalculated with your changes, nothing saved yet. Check it at the bottom of the page, then click Submit to save."
+      "interval_too_short": "The minimum interval is one minute."
     }
   },
   "selector": {

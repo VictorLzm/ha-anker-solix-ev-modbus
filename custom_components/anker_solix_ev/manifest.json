@@ -6,8 +6,10 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "frontend",
     "http",
-    "repairs"
+    "repairs",
+    "websocket_api"
   ],
   "documentation": "https://github.com/VictorLzm/ha-anker-solix-ev-modbus",
   "integration_type": "device",
@@ -16,5 +18,5 @@
   "requirements": [
     "pymodbus>=3.10"
   ],
-  "version": "0.1.0b2"
+  "version": "0.1.0b3"
 }

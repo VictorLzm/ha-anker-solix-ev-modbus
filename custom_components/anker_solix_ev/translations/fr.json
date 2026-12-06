@@ -19,7 +19,7 @@
       },
       "logging": {
         "title": "Journal",
-        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'estimation de la taille est en bas de page : si vous changez quelque chose, « Valider » la met d'abord à jour, un second clic enregistre.",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
         "sections": {
           "what": {
             "name": "📋 Quoi enregistrer",
@@ -108,12 +108,6 @@
             "name": "📊 Taille estimée du journal",
             "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
           }
-        },
-        "data": {
-          "recalculate": "🔄 Recalculer seulement l'estimation (sans enregistrer)"
-        },
-        "data_description": {
-          "recalculate": "Cochez après avoir modifié des réglages puis cliquez sur « Valider » : l'estimation ci-dessus est recalculée et rien n'est enregistré. Laissez décoché pour enregistrer directement."
         }
       }
     },
@@ -122,8 +116,7 @@
       "not_anker": "L'appareil répond mais ne ressemble pas à une borne Anker SOLIX V1.",
       "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
       "interval_too_short": "L'intervalle minimum est d'une minute.",
-      "invalid_times": "Utilisez HH:MM séparés par des virgules.",
-      "estimate_updated": "ℹ️ Estimation recalculée avec vos changements, rien n'est encore enregistré. Vérifiez-la en bas de page, puis cliquez sur « Valider » pour enregistrer."
+      "invalid_times": "Utilisez HH:MM séparés par des virgules."
     },
     "abort": {
       "already_configured": "Cette borne est déjà configurée."
@@ -154,7 +147,7 @@
       },
       "logging": {
         "title": "Journal",
-        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'estimation de la taille est en bas de page : si vous changez quelque chose, « Valider » la met d'abord à jour, un second clic enregistre.",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
         "sections": {
           "what": {
             "name": "📋 Quoi enregistrer",
@@ -243,12 +236,6 @@
             "name": "📊 Taille estimée du journal",
             "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
           }
-        },
-        "data": {
-          "recalculate": "🔄 Recalculer seulement l'estimation (sans enregistrer)"
-        },
-        "data_description": {
-          "recalculate": "Cochez après avoir modifié des réglages puis cliquez sur « Valider » : l'estimation ci-dessus est recalculée et rien n'est enregistré. Laissez décoché pour enregistrer directement."
         }
       },
       "advanced": {
@@ -264,8 +251,7 @@
     "error": {
       "invalid_times": "Utilisez HH:MM séparés par des virgules.",
       "disclaimer_required": "Vous devez accepter l'avertissement pour continuer.",
-      "interval_too_short": "L'intervalle minimum est d'une minute.",
-      "estimate_updated": "ℹ️ Estimation recalculée avec vos changements, rien n'est encore enregistré. Vérifiez-la en bas de page, puis cliquez sur « Valider » pour enregistrer."
+      "interval_too_short": "L'intervalle minimum est d'une minute."
     }
   },
   "selector": {
