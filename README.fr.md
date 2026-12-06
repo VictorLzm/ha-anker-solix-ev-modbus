@@ -13,9 +13,13 @@ Intégration locale pour la borne **Anker SOLIX V1 Smart EV Charger (A5191)**. A
 1. Dans l'app Anker : borne > Réglages > Intégrations > activer **Modbus TCP**, noter l'IP.
    **Réglez aussi la limite d'intensité dans l'app Anker** à une valeur adaptée à votre installation : si Home Assistant s'arrête, la borne reprend ses propres réglages au bout de 120 s, et c'est cette limite qui s'applique.
 2. Installer l'intégration :
-   - **HACS** : HACS > ⋮ > Dépôts personnalisés > ajouter `https://github.com/VictorLzm/ha-anker-solix-ev-modbus`, type *Intégration* > installer, puis redémarrer Home Assistant.
+   - **HACS** : [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=VictorLzm&repository=ha-anker-solix-ev-modbus&category=integration)
+
+     ou à la main : HACS > ⋮ > Dépôts personnalisés > ajouter `https://github.com/VictorLzm/ha-anker-solix-ev-modbus`, type *Intégration* > installer, puis redémarrer Home Assistant.
    - **Manuel** : copier `custom_components/anker_solix_ev` dans `config/custom_components/`, puis redémarrer Home Assistant.
-3. Paramètres > Appareils et services > Ajouter une intégration > **Anker SOLIX EV Charger** > saisir l'IP, puis choisir l'intensité maximale et accepter l'avertissement, et enfin choisir quoi journaliser, quand et combien de temps (les valeurs par défaut conviennent).
+3. [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=anker_solix_ev)
+
+   ou à la main : Paramètres > Appareils et services > Ajouter une intégration > **Anker SOLIX EV Charger** > saisir l'IP, puis choisir l'intensité maximale et accepter l'avertissement, et enfin choisir quoi journaliser, quand et combien de temps (les valeurs par défaut conviennent).
 
 La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbus:` YAML qui pointe déjà sur elle.
 
