@@ -11,6 +11,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant import data_entry_flow
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector as sel
@@ -18,10 +19,10 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CONF_ACCEPT, CONF_LOG_EVERY, CONF_LOG_FIELDS, CONF_LOG_LANG, CONF_LOG_MAX_SIZE,
+    CONF_ACCEPT, CONF_APP_LIMIT, CONF_LOG_EVERY, CONF_LOG_FIELDS, CONF_LOG_LANG, CONF_LOG_MAX_SIZE,
     CONF_LOG_ON_SESSION, CONF_LOG_RETENTION, CONF_LOG_RETENTION_UNIT, CONF_LOG_TIMES,
     CONF_MAX_CURRENT, CONF_SCAN_INTERVAL, DEFAULT_PORT, DEFAULTS, DOMAIN, LOG_FIELDS,
-    LOG_LANGS, MAX_CURRENT, MIN_CURRENT, RETENTION_UNITS,
+    APP_FACTORY_CURRENT, LOG_LANGS, MAX_CURRENT, MIN_CURRENT, RETENTION_UNITS, SUGGESTED_CURRENT,
 )
 from .coordinator import read_all
 from .datalog import estimate, log_language, parse_times
@@ -30,7 +31,8 @@ from .datalog import estimate, log_language, parse_times
 ACCEPTED_AT = "disclaimer_accepted_at"
 TERMS = "disclaimer_version"
 HISTORY = "disclaimer_history"  # every acceptance, never pruned
-TERMS_VERSION = "2026-12-06b"  # keep equal to the version in DISCLAIMER.md
+APP_HISTORY = "app_limit_history"  # every app limit the user declared, never pruned
+TERMS_VERSION = "2026-12-06c"  # keep equal to the version in DISCLAIMER.md
 
 
 async def _probe(host: str, port: int) -> dict:
@@ -76,13 +78,13 @@ class AnkerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_logging()
         return self.async_show_form(
             step_id="limit", errors=errors,
-            data_schema=self.add_suggested_values_to_schema(LIMIT_SCHEMA, user_input or {CONF_MAX_CURRENT: MIN_CURRENT}),
+            data_schema=self.add_suggested_values_to_schema(LIMIT_SCHEMA, user_input or {CONF_MAX_CURRENT: SUGGESTED_CURRENT, CONF_APP_LIMIT: APP_FACTORY_CURRENT}),
         )
 
     async def async_step_logging(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """What to log, how often and for how long; defaults are fine to just click through."""
         return _logging_step(
-            self, user_input, {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, {})}, self._info, None,
+            self, user_input, {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, {})},
             lambda log: self.async_create_entry(
                 title=f"Anker SOLIX {self._info['model']}", data=self._data,
                 options={**DEFAULTS, **self._opts, **log}),
@@ -112,6 +114,7 @@ def _pick(options: list[str], key: str, multiple: bool = False) -> sel.SelectSel
 
 LIMIT_SCHEMA = vol.Schema({
     vol.Required(CONF_MAX_CURRENT): _num(MIN_CURRENT, MAX_CURRENT, "A"),
+    vol.Required(CONF_APP_LIMIT): _num(MIN_CURRENT, MAX_CURRENT, "A"),
     vol.Required(CONF_ACCEPT, default=False): sel.BooleanSelector(),
 })
 
@@ -142,7 +145,7 @@ def _nest(opts: dict) -> dict:
     """Flat options -> {box: {field: value}} for the form."""
     return {name: {str(k): opts[str(k)] for k in fields if str(k) in opts} for name, fields in LOG_SECTIONS.items()}
 
-def _logging_step(flow, user_input, saved: dict, data, size_kb, save) -> ConfigFlowResult:
+def _logging_step(flow, user_input, saved: dict, save) -> ConfigFlowResult:
     """One screen; the size estimate below it follows every change live (see _ws_preview)."""
     errors = {}
     if user_input is not None:
@@ -165,13 +168,19 @@ async def _setup_preview(hass: HomeAssistant) -> None:
     vol.Required("flow_type"): vol.Any("config_flow", "options_flow"),
     vol.Required("user_input"): dict,
 })
+@websocket_api.require_admin  # same as the settings forms it previews
 @websocket_api.async_response
 async def _ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     """The frontend calls this as the log form is edited; the answer is shown as a row under the form."""
     category, saved, data, size_kb = "config", {**DEFAULTS}, None, None
     if msg["flow_type"] == "options_flow":
         category = "options"
-        entry = hass.config_entries.async_get_entry(hass.config_entries.options.async_get(msg["flow_id"])["handler"])
+        try:
+            flow = hass.config_entries.options.async_get(msg["flow_id"])
+        except data_entry_flow.UnknownFlow:  # form closed meanwhile
+            connection.send_error(msg["id"], "flow_not_found", "Flow not found")
+            return
+        entry = hass.config_entries.async_get_entry(flow["handler"])
         saved = {**DEFAULTS, **entry.options}
         if coord := getattr(entry, "runtime_data", None):
             data, size_kb = coord.data, coord.log_size_kb
@@ -214,13 +223,16 @@ def _check_limit(user_input: dict, old: dict) -> tuple[dict, dict]:
     accepted = user_input.get(CONF_ACCEPT, False)
     if limit > old.get(CONF_MAX_CURRENT, 0) and not accepted:
         return {}, {CONF_ACCEPT: "disclaimer_required"}
-    out = {CONF_MAX_CURRENT: limit}
+    app = int(user_input[CONF_APP_LIMIT])
+    now = dt_util.utcnow().isoformat()
+    out = {CONF_MAX_CURRENT: limit, CONF_APP_LIMIT: app}
+    if app != old.get(CONF_APP_LIMIT):  # the user's statement, dated: the limit that applies when HA is away
+        out[APP_HISTORY] = [*old.get(APP_HISTORY, []), {"at": now, "app_limit": app}]
     if accepted:  # proof of acceptance, kept in the config entry: the last one, plus every one in HISTORY
-        now = dt_util.utcnow().isoformat()
         history = list(old.get(HISTORY, []))
         if not history and old.get(ACCEPTED_AT):  # entries made before the history existed
             history.append({"at": old[ACCEPTED_AT], "version": old.get(TERMS), "max_current": old.get(CONF_MAX_CURRENT)})
-        history.append({"at": now, "version": TERMS_VERSION, "max_current": limit})
+        history.append({"at": now, "version": TERMS_VERSION, "max_current": limit, "app_limit": app})
         out |= {ACCEPTED_AT: now, TERMS: TERMS_VERSION, HISTORY: history}
     return out, {}
 
@@ -255,7 +267,8 @@ class AnkerOptionsFlow(OptionsFlow):
         return self.async_create_entry(data={**DEFAULTS, **self.config_entry.options, **update})
 
     def _form(self, step_id: str, schema: vol.Schema, user_input, errors) -> ConfigFlowResult:
-        current = {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, self.config_entry.options),
+        # Suggestion only (never saved unless submitted): entries made before the app limit field had none.
+        current = {**DEFAULTS, CONF_APP_LIMIT: APP_FACTORY_CURRENT, CONF_LOG_LANG: log_language(self.hass, self.config_entry.options),
                    **self.config_entry.options}
         current |= _nest(current) | (user_input or {})  # boxed forms read the nested copy
         current.pop(CONF_ACCEPT, None)  # the box is ticked again on purpose each time
@@ -271,9 +284,9 @@ class AnkerOptionsFlow(OptionsFlow):
         return self._form("limit", LIMIT_SCHEMA, user_input, errors)
 
     async def async_step_logging(self, user_input=None) -> ConfigFlowResult:
-        coord, opts = self.config_entry.runtime_data, self.config_entry.options
+        opts = self.config_entry.options  # works while the charger is offline: no runtime data needed
         saved = {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, opts), **opts}
-        return _logging_step(self, user_input, saved, coord.data, coord.log_size_kb, self._save)
+        return _logging_step(self, user_input, saved, self._save)
 
     async def async_step_advanced(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:

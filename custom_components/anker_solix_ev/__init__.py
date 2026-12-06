@@ -18,11 +18,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.http.register_view(LogView())
         hass.data[DOMAIN] = True
     coord = AnkerCoordinator(hass, entry)
-    await coord.async_config_entry_first_refresh()
-    entry.runtime_data = coord
-    await DataLogger(hass, entry, coord).async_start()
-    entry.async_on_unload(entry.add_update_listener(_options_changed))
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    try:
+        await coord.async_config_entry_first_refresh()
+        entry.runtime_data = coord
+        await DataLogger(hass, entry, coord).async_start()
+        entry.async_on_unload(entry.add_update_listener(_options_changed))
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except BaseException:
+        await coord.async_close()  # the charger takes only two clients: never leave one open on a retry
+        raise
     return True
 
 

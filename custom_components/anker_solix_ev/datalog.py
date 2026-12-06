@@ -158,7 +158,7 @@ class DataLogger:
     @callback
     def _log(self, event: str) -> None:
         data = self.coord.data
-        if not data:  # charger offline: nothing trustworthy to write
+        if not data or not self.coord.last_update_success:  # offline: data holds the last good read, now stale
             return
         row = [dt_util.now().isoformat(timespec="seconds"), self.words[event]]  # ISO date: prune reads it
         for k in self.fields:

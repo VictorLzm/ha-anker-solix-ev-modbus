@@ -1,6 +1,6 @@
 # Conditions d'utilisation et avertissement / Terms of use and disclaimer
 
-Version des conditions / Terms version: **2026-12-06b**
+Version des conditions / Terms version: **2026-12-06c**
 
 *English version below. Les deux versions ont la même valeur ; pour les utilisateurs résidant en France, la version française prévaut. / Both versions are equally valid; for users residing in France, the French version prevails.*
 
@@ -8,7 +8,7 @@ Version des conditions / Terms version: **2026-12-06b**
 
 ## Français
 
-En installant, en configurant ou en utilisant cette intégration, vous déclarez avoir lu, compris et accepté les présentes conditions. Si vous ne les acceptez pas, ne l'installez pas et ne l'utilisez pas. Lors de l'installation, l'intégration vous demande d'accepter expressément ces conditions et enregistre chaque acceptation (date, version des conditions, limite choisie) dans votre configuration Home Assistant.
+En installant, en configurant ou en utilisant cette intégration, vous déclarez avoir lu, compris et accepté les présentes conditions. Si vous ne les acceptez pas, ne l'installez pas et ne l'utilisez pas. Lors de l'installation, l'intégration vous demande d'accepter expressément ces conditions et enregistre chaque acceptation (date, version des conditions, limite choisie, limite déclarée dans l'app Anker) dans votre configuration Home Assistant.
 
 ### 1. Nature du projet
 1.1. Cette intégration est un **logiciel libre**, publié sous licence MIT (fichier `LICENSE`), développé par des contributeurs bénévoles agissant **à titre non professionnel** et **en dehors de toute activité commerciale**.
@@ -78,7 +78,7 @@ Si une stipulation des présentes conditions était déclarée nulle ou inapplic
 
 ## English
 
-By installing, configuring or using this integration, you confirm that you have read, understood and accepted these terms. If you do not accept them, do not install or use it. During setup, the integration asks you to accept these terms explicitly and records each acceptance (date, terms version, chosen limit) in your Home Assistant configuration.
+By installing, configuring or using this integration, you confirm that you have read, understood and accepted these terms. If you do not accept them, do not install or use it. During setup, the integration asks you to accept these terms explicitly and records each acceptance (date, terms version, chosen limit, limit stated for the Anker app) in your Home Assistant configuration.
 
 ### 1. Nature of the project
 1.1. This integration is **free and open-source software**, released under the MIT license (`LICENSE` file), developed by volunteer contributors acting **in a non-professional capacity** and **outside the course of any commercial activity**.

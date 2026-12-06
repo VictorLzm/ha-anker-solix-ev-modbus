@@ -96,16 +96,22 @@ def test_log_languages_complete():
 
 
 def test_disclaimer_history():
-    from anker_solix_ev.config_flow import ACCEPTED_AT, HISTORY, TERMS, _check_limit
-    out, err = _check_limit({"max_current": 20, "accept_disclaimer": False}, {"max_current": 16})
+    from anker_solix_ev.config_flow import ACCEPTED_AT, APP_HISTORY, HISTORY, TERMS, _check_limit
+    ui = lambda amps, accept, app=16: {"max_current": amps, "accept_disclaimer": accept, "app_limit": app}
+    out, err = _check_limit(ui(20, False), {"max_current": 16})
     assert err  # raising without accepting is refused
     old = {"max_current": 16, ACCEPTED_AT: "2026-12-01T00:00:00+00:00", TERMS: "2026-12-05c"}
-    out, _ = _check_limit({"max_current": 20, "accept_disclaimer": True}, old)
+    out, _ = _check_limit(ui(20, True), old)
     assert [h["max_current"] for h in out[HISTORY]] == [16, 20]  # earlier acceptance kept
-    out, _ = _check_limit({"max_current": 25, "accept_disclaimer": True}, {**old, **out})
+    assert out[HISTORY][-1]["app_limit"] == 16 and [h["app_limit"] for h in out[APP_HISTORY]] == [16]
+    saved = {**old, **out}  # options are merged on save, like the options flow does
+    out, _ = _check_limit(ui(25, True), saved)
     assert [h["max_current"] for h in out[HISTORY]] == [16, 20, 25]
-    out, _ = _check_limit({"max_current": 10, "accept_disclaimer": False}, {**old, **out})
+    assert APP_HISTORY not in out  # same app limit: nothing new to record
+    saved |= out
+    out, _ = _check_limit(ui(10, False, app=10), saved)
     assert HISTORY not in out  # lowering without ticking: history untouched (merged options keep it)
+    assert [h["app_limit"] for h in out[APP_HISTORY]] == [16, 10]  # a new app limit is recorded, dated
 
 
 def test_prune_keeps_unreadable_lines():
@@ -124,6 +130,43 @@ def test_readme_terms_match_disclaimer():
     en = d.split("## English\n", 1)[1].strip()
     for readme, body in (("README.fr.md", fr), ("README.md", en)):
         assert body.replace("\n### ", "\n#### ") in (root / readme).read_text(encoding="utf-8"), readme
+
+
+def test_limit_written_back():
+    """The charger above the user's limit (e.g. back to 32 A after a Modbus timeout) gets the limit again."""
+    import asyncio
+    from anker_solix_ev import coordinator as co
+    writes = []
+
+    async def fake_read(_client):
+        return {"current_setpoint": 32, "phases": 1, "status_code": 0, "power": 0}
+
+    async def fake_write(address, value):
+        writes.append((address, value))
+
+    c = SimpleNamespace(_lock=asyncio.Lock(), client=None, opts={"max_current": 16}, async_write=fake_write,
+                        _track_session=lambda d: None, log_size_kb=None)
+    real, co.read_all = co.read_all, fake_read
+    try:
+        data = asyncio.run(co.AnkerCoordinator._async_update_data(c))
+    finally:
+        co.read_all = real
+    assert writes == [(co.REG_MAX_CURRENT, 160)]
+    assert data["current_setpoint"] == 16 and data["max_power_configured"] == 3680
+
+
+def test_no_log_row_when_offline():
+    """After a failed read the coordinator still holds the last values: they must not be logged as current."""
+    from anker_solix_ev.datalog import DataLogger
+    tasks = []
+    lg = SimpleNamespace(coord=SimpleNamespace(data={"power": 1000}, last_update_success=False),
+                         hass=SimpleNamespace(async_create_task=tasks.append), fields=["power"],
+                         words={"scheduled": "scheduled"}, comma=False, _write=lambda row: row)
+    DataLogger._log(lg, "scheduled")
+    assert tasks == []
+    lg.coord.last_update_success = True
+    DataLogger._log(lg, "scheduled")
+    assert len(tasks) == 1 and tasks[0][2] == 1000
 
 
 if __name__ == "__main__":

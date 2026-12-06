@@ -26,7 +26,7 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 ## Features
 - Sensors: status, power, current, voltage, session energy and duration, configured max power, peak power reached during the session, temperature, CP signal, log file size.
 - Controls: **Max charging current** slider in A, the charger's own unit (from 6 A up to your chosen limit), linked to a **Max charging power (equivalent)** field in kW: change either one and the other follows (kW is rounded down to whole amps). **Charging** switch (start / stop).
-- **Maximum current chosen by the user** at setup (and in the options), with a **safety warning to accept**: the current must suit the electrical installation (cable, breaker, RCD, contracted power) and the user alone is responsible for it. Raising the limit asks for acceptance again; lowering it does not. Every acceptance (date, terms version, chosen limit) is kept in a history in the Home Assistant configuration.
+- **Maximum current chosen by the user** at setup (and in the options), with a **safety warning to accept**: the current must suit the electrical installation (cable, breaker, RCD, contracted power) and the user alone is responsible for it. Raising the limit asks for acceptance again; lowering it does not. Every acceptance (date, terms version, chosen limit, limit stated for the Anker app) is kept in a history in the Home Assistant configuration.
 - The charger is never left above that limit, even when it resets itself to full power after a loss of communication.
 - The "configured max power" sensor is indicative: setpoint × 230 V × phases (single-phase: 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW).
 - `anker_solix_ev_session` event (`type: session_start | session_end`) for your automations.
@@ -54,11 +54,11 @@ Based on Anker's V1.0.0 protocol, with gains corrected on real hardware (current
 Free, volunteer, non-commercial open-source project, not affiliated with or endorsed by Anker Innovations; "Anker" and "SOLIX" are trademarks of their owners. Software provided "as is", without warranty; to the extent permitted by law, the authors are not liable for damage arising from its use. The power setting is the user's sole responsibility and does not replace electrical protection devices. Not intended for public charging points or professional use. Full terms (EN / FR): [DISCLAIMER.md](DISCLAIMER.md).
 
 <details>
-<summary>Full terms of use (version 2026-12-06b)</summary>
+<summary>Full terms of use (version 2026-12-06c)</summary>
 
 *Copy of [DISCLAIMER.md](DISCLAIMER.md), which is the reference text.*
 
-By installing, configuring or using this integration, you confirm that you have read, understood and accepted these terms. If you do not accept them, do not install or use it. During setup, the integration asks you to accept these terms explicitly and records each acceptance (date, terms version, chosen limit) in your Home Assistant configuration.
+By installing, configuring or using this integration, you confirm that you have read, understood and accepted these terms. If you do not accept them, do not install or use it. During setup, the integration asks you to accept these terms explicitly and records each acceptance (date, terms version, chosen limit, limit stated for the Anker app) in your Home Assistant configuration.
 
 #### 1. Nature of the project
 1.1. This integration is **free and open-source software**, released under the MIT license (`LICENSE` file), developed by volunteer contributors acting **in a non-professional capacity** and **outside the course of any commercial activity**.

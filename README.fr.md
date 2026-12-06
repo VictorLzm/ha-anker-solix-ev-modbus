@@ -26,7 +26,7 @@ La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbu
 ## Ce que vous obtenez
 - Capteurs : statut, puissance, intensité, tension, énergie et durée de session, puissance max configurée, puissance max atteinte pendant la session, température, signal CP, taille du journal.
 - Contrôle : curseur **Intensité max de charge** en A, l'unité de la borne (de 6 A jusqu'à la limite choisie), lié au champ **Puissance max de charge (équivalent)** en kW : modifier l'un fait bouger l'autre (les kW sont arrondis vers le bas à l'ampère entier). Interrupteur **Recharge** (démarrer / arrêter).
-- **Intensité maximale choisie par l'utilisateur** à l'installation (et dans les options), avec un **avertissement de sécurité à accepter** : l'intensité doit être adaptée à l'installation électrique (câble, disjoncteur, différentiel, abonnement) et l'utilisateur en est seul responsable. Augmenter la limite redemande l'acceptation ; la baisser, non. Chaque acceptation (date, version des conditions, limite choisie) est conservée dans un historique, dans la configuration de Home Assistant.
+- **Intensité maximale choisie par l'utilisateur** à l'installation (et dans les options), avec un **avertissement de sécurité à accepter** : l'intensité doit être adaptée à l'installation électrique (câble, disjoncteur, différentiel, abonnement) et l'utilisateur en est seul responsable. Augmenter la limite redemande l'acceptation ; la baisser, non. Chaque acceptation (date, version des conditions, limite choisie, limite déclarée dans l'app Anker) est conservée dans un historique, dans la configuration de Home Assistant.
 - La borne n'est jamais laissée au-dessus de cette limite, même quand elle se remet seule à pleine puissance après une perte de communication.
 - Le capteur « puissance max configurée » est indicatif : consigne × 230 V × phases (monophasé : 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW).
 - Événement `anker_solix_ev_session` (`type: session_start | session_end`) pour vos automatisations.
@@ -54,11 +54,11 @@ Basé sur le protocole Anker V1.0.0, gains corrigés sur matériel réel (intens
 Projet libre, gratuit, bénévole et non commercial, sans lien avec Anker Innovations ni approbation de sa part ; « Anker » et « SOLIX » sont des marques de leurs titulaires. Logiciel fourni « en l'état », sans garantie ; dans les limites permises par la loi, les auteurs ne sont pas responsables des dommages liés à son utilisation. Le réglage de puissance relève de la seule responsabilité de l'utilisateur et ne remplace pas les protections électriques. Non destiné aux bornes ouvertes au public ni à un usage professionnel. Conditions complètes (FR / EN) : [DISCLAIMER.md](DISCLAIMER.md).
 
 <details>
-<summary>Conditions d'utilisation complètes (version 2026-12-06b)</summary>
+<summary>Conditions d'utilisation complètes (version 2026-12-06c)</summary>
 
 *Copie de [DISCLAIMER.md](DISCLAIMER.md), qui fait foi.*
 
-En installant, en configurant ou en utilisant cette intégration, vous déclarez avoir lu, compris et accepté les présentes conditions. Si vous ne les acceptez pas, ne l'installez pas et ne l'utilisez pas. Lors de l'installation, l'intégration vous demande d'accepter expressément ces conditions et enregistre chaque acceptation (date, version des conditions, limite choisie) dans votre configuration Home Assistant.
+En installant, en configurant ou en utilisant cette intégration, vous déclarez avoir lu, compris et accepté les présentes conditions. Si vous ne les acceptez pas, ne l'installez pas et ne l'utilisez pas. Lors de l'installation, l'intégration vous demande d'accepter expressément ces conditions et enregistre chaque acceptation (date, version des conditions, limite choisie, limite déclarée dans l'app Anker) dans votre configuration Home Assistant.
 
 #### 1. Nature du projet
 1.1. Cette intégration est un **logiciel libre**, publié sous licence MIT (fichier `LICENSE`), développé par des contributeurs bénévoles agissant **à titre non professionnel** et **en dehors de toute activité commerciale**.

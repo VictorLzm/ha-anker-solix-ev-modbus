@@ -72,4 +72,4 @@ class MaxPower(MaxCurrent):
 
     async def async_set_native_value(self, value: float) -> None:
         per_amp = NOMINAL_VOLTAGE * self.coordinator.data["phases"] / 1000
-        await self._write_amps(math.floor(value / per_amp + 1e-9))  # never above the requested power
+        await self._write_amps(math.floor(value / per_amp + 1e-9))  # never above the requested power, except the 6 A floor

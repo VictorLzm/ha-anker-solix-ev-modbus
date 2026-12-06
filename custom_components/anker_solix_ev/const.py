@@ -14,11 +14,14 @@ HOLD_START, HOLD_COUNT = 21000, 6  # FC3 / FC6 only
 REG_COMMAND = 21000  # 1 = start, 2 = stop
 REG_MAX_CURRENT = 21001  # 0.1 A
 MIN_CURRENT, MAX_CURRENT = 6, 32
+SUGGESTED_CURRENT = 16  # first value offered at setup: a common dedicated EV circuit (3.7 kW single-phase)
+APP_FACTORY_CURRENT = 32  # the Anker app's factory setting: the likeliest value when the user never changed it
 NOMINAL_VOLTAGE = 230  # for the indicative 'configured max power' sensor
 
 # Options
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_MAX_CURRENT = "max_current"  # A, chosen by the user
+CONF_APP_LIMIT = "app_limit"  # A, what the user says is set in the Anker app (the fallback)
 CONF_ACCEPT = "accept_disclaimer"
 CONF_LOG_FIELDS = "log_fields"
 CONF_LOG_EVERY = "log_every"  # HA duration dict, e.g. {"hours": 4}; all zero = off

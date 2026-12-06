@@ -14,7 +14,11 @@
         "description": "⚠️ **Safety warning.** The maximum charging current must suit YOUR electrical installation: cable cross-section, dedicated circuit breaker, RCD (type A / EV), and the power of your electricity contract. A setting above what your installation can carry can trip breakers, overheat cables and start a fire. Have it checked by a qualified electrician. **You alone are responsible for this setting**; to the extent permitted by law, the authors of this integration are not liable for the consequences of this setting. Charger range: 6 – 32 A. Single-phase 230 V guide: 10 A ≈ 2.3 kW, 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW.\n\n↕️ **The lower the current, the wider the safety margin** (cables and protective devices heat up less) **and the slower the charge**; the higher it is, the faster the charge but the more the installation is stressed. When in doubt, choose a low value. A low value does not make a non-compliant installation safe. Lowering the limit needs no new acceptance; raising it does.\n\n🔌 **Important:** also set the current limit in the Anker app. If Home Assistant stops or loses the connection for more than 2 minutes, the charger reverts to its own settings (up to its maximum power) and only that limit applies.\n\nThis is an **unofficial** integration, not affiliated with or endorsed by Anker. It is provided free of charge, **\"as is\", without any warranty**; to the extent permitted by law, its authors are not liable for any damage (property, fire, vehicle, installation, warranty, cost). The current limit is a software aid, not a safety device. Not intended for public charging points or professional use. Full terms: DISCLAIMER.md in the integration's repository.\n\nℹ️ This integration only uses the Modbus TCP interface provided by Anker. Tested on single-phase only: **three-phase has not been tested**.",
         "data": {
           "max_current": "Maximum charging current, in amperes (A)",
+          "app_limit": "Limit set in the Anker app, in amperes (A)",
           "accept_disclaimer": "I have read the warning and the terms of use (DISCLAIMER), I accept them and take sole responsibility for this setting"
+        },
+        "data_description": {
+          "app_limit": "In the Anker app, set the current limit to the same level as the limit above, or lower, then enter here the number shown in the app. That app limit is the one that applies whenever Home Assistant stops answering for more than 2 minutes. This integration does not read or change the app limit."
         }
       },
       "logging": {
@@ -46,17 +50,17 @@
             }
           },
           "keep": {
-            "name": "🗂️ How long to keep it",
+            "name": "🗂️ How long to keep the logs",
             "data": {
               "log_retention": "Duration",
               "log_retention_unit": "Unit"
             },
             "data_description": {
-              "log_retention": "How long lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
             }
           },
           "alert": {
-            "name": "🔔 Size alert",
+            "name": "🔔 Log file size alert",
             "data": {
               "log_max_size_mb": "Alert when the log exceeds (0 = never)"
             },
@@ -138,11 +142,13 @@
         "description": "⚠️ **Safety warning.** The maximum charging current must suit YOUR electrical installation: cable cross-section, dedicated circuit breaker, RCD (type A / EV), and the power of your electricity contract. A setting above what your installation can carry can trip breakers, overheat cables and start a fire. Have it checked by a qualified electrician. **You alone are responsible for this setting**; to the extent permitted by law, the authors of this integration are not liable for the consequences of this setting. Charger range: 6 – 32 A. Single-phase 230 V guide: 10 A ≈ 2.3 kW, 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW.\n\n↕️ **The lower the current, the wider the safety margin** (cables and protective devices heat up less) **and the slower the charge**; the higher it is, the faster the charge but the more the installation is stressed. When in doubt, choose a low value. A low value does not make a non-compliant installation safe. Lowering the limit needs no new acceptance; raising it does.\n\n🔌 **Important:** also set the current limit in the Anker app. If Home Assistant stops or loses the connection for more than 2 minutes, the charger reverts to its own settings (up to its maximum power) and only that limit applies.\n\nThis is an **unofficial** integration, not affiliated with or endorsed by Anker. It is provided free of charge, **\"as is\", without any warranty**; to the extent permitted by law, its authors are not liable for any damage (property, fire, vehicle, installation, warranty, cost). The current limit is a software aid, not a safety device. Not intended for public charging points or professional use. Full terms: DISCLAIMER.md in the integration's repository.\n\nℹ️ This integration only uses the Modbus TCP interface provided by Anker. Tested on single-phase only: **three-phase has not been tested**.",
         "data": {
           "max_current": "Maximum charging current, in amperes (A)",
+          "app_limit": "Limit set in the Anker app, in amperes (A)",
           "accept_disclaimer": "I have read the warning and the terms of use (DISCLAIMER), I accept them and take sole responsibility for this setting"
         },
         "data_description": {
           "max_current": "The charger is never allowed above this current, even after it resets itself to full power.",
-          "accept_disclaimer": "Required when you raise the limit."
+          "accept_disclaimer": "Required when you raise the limit.",
+          "app_limit": "In the Anker app, set the current limit to the same level as the limit above, or lower, then enter here the number shown in the app. That app limit is the one that applies whenever Home Assistant stops answering for more than 2 minutes. This integration does not read or change the app limit."
         }
       },
       "logging": {
@@ -174,17 +180,17 @@
             }
           },
           "keep": {
-            "name": "🗂️ How long to keep it",
+            "name": "🗂️ How long to keep the logs",
             "data": {
               "log_retention": "Duration",
               "log_retention_unit": "Unit"
             },
             "data_description": {
-              "log_retention": "How long lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
             }
           },
           "alert": {
-            "name": "🔔 Size alert",
+            "name": "🔔 Log file size alert",
             "data": {
               "log_max_size_mb": "Alert when the log exceeds (0 = never)"
             },
@@ -361,7 +367,7 @@
         }
       },
       "rated_power": {
-        "name": "Rated power"
+        "name": "Model rating (spec sheet)"
       },
       "modbus_timeout": {
         "name": "Modbus timeout"
