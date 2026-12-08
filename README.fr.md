@@ -2,6 +2,8 @@
 
 *[English](README.md) · Français*
 
+[![Downloads](https://img.shields.io/github/downloads/VictorLzm/ha-anker-solix-ev-modbus/total?label=downloads)](https://github.com/VictorLzm/ha-anker-solix-ev-modbus/releases) [![Latest release](https://img.shields.io/github/v/release/VictorLzm/ha-anker-solix-ev-modbus)](https://github.com/VictorLzm/ha-anker-solix-ev-modbus/releases/latest)
+
 > 🧪 **BÊTA : version de test, encore en cours de validation. Des bugs sont possibles ; ne comptez pas dessus pour la sécurité.**
 >
 > ⚠️ **Projet non officiel, non affilié à Anker. Fourni gratuitement « en l'état », sans aucune garantie. Utilisation à vos risques.**
