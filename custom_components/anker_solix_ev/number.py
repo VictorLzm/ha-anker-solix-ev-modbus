@@ -9,7 +9,7 @@ import math
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.const import UnitOfElectricCurrent, UnitOfPower
 
-from .const import CONF_MAX_CURRENT, MIN_CURRENT, NOMINAL_VOLTAGE, REG_MAX_CURRENT
+from .const import CONF_MAX_CURRENT, MIN_CURRENT, NOMINAL_VOLTAGE, REG_MAX_CURRENT, max_power
 from .entity import AnkerEntity
 
 
@@ -41,7 +41,7 @@ class MaxCurrent(AnkerEntity, NumberEntity):
         await self.coordinator.async_write(REG_MAX_CURRENT, round(amps * 10))
         data = self.coordinator.data  # move both fields now; the next poll confirms
         data["current_setpoint"] = amps
-        data["max_power_configured"] = round(amps * NOMINAL_VOLTAGE * data["phases"])
+        data["max_power_configured"] = max_power(amps, data["phases"])
         self.coordinator.async_update_listeners()
         await self.coordinator.async_request_refresh()
 
@@ -64,7 +64,7 @@ class MaxPower(MaxCurrent):
         self._attr_native_max_value = math.ceil(self._kw(self.limit) * 10) / 10
 
     def _kw(self, amps: float) -> float:
-        return round(amps * NOMINAL_VOLTAGE * self.coordinator.data["phases"] / 1000, 2)
+        return round(max_power(amps, self.coordinator.data["phases"]) / 1000, 2)
 
     @property
     def native_value(self) -> float:

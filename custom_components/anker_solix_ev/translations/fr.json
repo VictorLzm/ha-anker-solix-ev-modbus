@@ -23,7 +23,7 @@
       },
       "logging": {
         "title": "Journal",
-        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Lien de téléchargement du journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
         "sections": {
           "what": {
             "name": "📋 Quoi enregistrer",
@@ -154,7 +154,7 @@
       },
       "logging": {
         "title": "Journal",
-        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Ouvrir le journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
+        "description": "Choisissez ce qui est enregistré, quand, et combien de temps c'est conservé. Le journal s'ouvre ensuite avec le bouton **Lien de téléchargement du journal** de l'appareil. Vous pourrez tout modifier plus tard dans Configurer > Journal. L'aperçu en bas de page estime la taille du journal et se met à jour à chaque changement ; « Valider » enregistre.",
         "sections": {
           "what": {
             "name": "📋 Quoi enregistrer",
@@ -354,18 +354,18 @@
         "name": "Température relais"
       },
       "cp_signal": {
-        "name": "Signal CP",
+        "name": "Échange borne-voiture (signal pilote)",
         "state": {
-          "a_12v": "A – 12 V (no car)",
-          "b1_9v": "B1 – 9 V",
-          "b2_9v": "B2 – 9 V",
-          "c1_6v": "C1 – 6 V",
-          "c2_6v": "C2 – 6 V",
-          "error": "Error",
-          "d1_3v": "D1 – 3 V",
-          "d2_3v": "D2 – 3 V",
-          "e_0v": "E – 0 V",
-          "f_minus_12v": "F – −12 V"
+          "a_12v": "Pas de voiture branchée (A, 12 V)",
+          "b1_9v": "Voiture branchée, borne pas prête (B1, 9 V)",
+          "b2_9v": "Voiture branchée, en attente de la voiture (B2, 9 V)",
+          "c1_6v": "Voiture demande la charge, borne pas prête (C1, 6 V)",
+          "c2_6v": "En charge (C2, 6 V)",
+          "error": "Erreur",
+          "d1_3v": "Voiture demande la charge avec ventilation, borne pas prête (D1, 3 V)",
+          "d2_3v": "En charge avec ventilation (D2, 3 V)",
+          "e_0v": "Pas de signal : borne hors tension ou court-circuit (E, 0 V)",
+          "f_minus_12v": "Défaut de la borne (F, −12 V)"
         }
       },
       "rated_power": {
@@ -376,6 +376,9 @@
       },
       "log_size_kb": {
         "name": "Taille du journal"
+      },
+      "energy_total": {
+        "name": "Énergie totale chargée"
       }
     },
     "number": {
@@ -393,7 +396,7 @@
     },
     "button": {
       "open_log": {
-        "name": "Ouvrir le journal"
+        "name": "Lien de téléchargement du journal"
       }
     }
   },
@@ -404,7 +407,7 @@
         "step": {
           "init": {
             "title": "Le journal dépasse le seuil choisi",
-            "description": "Le journal pèse **{size} Mo**, au-delà du seuil de **{limit} Mo**. Rien n'est perdu : l'enregistrement continue.\n\n**Gardez une copie d'abord** : [⬇️ télécharger le journal]({url}) (lien valable 1 h).\n\nPuis choisissez :",
+            "description": "Le journal pèse **{size} Mo**, au-delà du seuil de **{limit} Mo**. Rien n'est perdu : l'enregistrement continue.\n\n**Gardez une copie d'abord** : <a href=\"{url}\" target=\"_blank\">⬇️ télécharger le journal</a> (lien valable 1 h).\n\nPuis choisissez :",
             "menu_options": {
               "raise": "📈 Relever le seuil d'alerte",
               "retention": "🗂️ Raccourcir la durée de conservation"

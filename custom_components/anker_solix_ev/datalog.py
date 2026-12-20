@@ -12,7 +12,7 @@ from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.util import dt as dt_util, slugify
 
@@ -158,7 +158,7 @@ class DataLogger:
     @callback
     def _log(self, event: str) -> None:
         data = self.coord.data
-        if not data or not self.coord.last_update_success:  # offline: data holds the last good read, now stale
+        if not data or (event == "scheduled" and not self.coord.last_update_success):  # offline: data is stale (session events always come from a fresh read)
             return
         row = [dt_util.now().isoformat(timespec="seconds"), self.words[event]]  # ISO date: prune reads it
         for k in self.fields:
@@ -186,6 +186,13 @@ class DataLogger:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
 
+def export_name(hass: HomeAssistant, entry: ConfigEntry) -> str:
+    """Download name: the charger's name as shown in HA, then the local export time (Excel-friendly)."""
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)  # one charger per entry
+    name = slugify(next((d.name_by_user or d.name for d in devices), None) or entry.title)
+    return f"{name}_{dt_util.now():%Y-%m-%d_%Hh%M}.csv"
+
+
 class LogView(HomeAssistantView):
     """Serves the CSV to a logged-in user, or through a short-lived signed link."""
 
@@ -201,5 +208,5 @@ class LogView(HomeAssistantView):
         if not path or not await hass.async_add_executor_job(path.exists):
             return web.Response(status=404, text="No log yet / Pas encore de journal")
         return web.FileResponse(
-            path, headers={"Content-Disposition": f'attachment; filename="{path.name}"',
+            path, headers={"Content-Disposition": f'attachment; filename="{export_name(hass, entry)}"',
                            "Content-Type": "text/csv; charset=utf-8"})

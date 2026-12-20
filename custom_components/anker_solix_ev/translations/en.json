@@ -23,7 +23,7 @@
       },
       "logging": {
         "title": "Log",
-        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Log download link** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
         "sections": {
           "what": {
             "name": "📋 What to record",
@@ -154,7 +154,7 @@
       },
       "logging": {
         "title": "Log",
-        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Open the log** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
+        "description": "Choose what is recorded, when, and how long it is kept. Open the log later with the device's **Log download link** button. You can change all of this later in Configure > Log. The preview at the bottom of the page estimates the log size and updates with every change; Submit saves.",
         "sections": {
           "what": {
             "name": "📋 What to record",
@@ -354,18 +354,18 @@
         "name": "Relay temperature"
       },
       "cp_signal": {
-        "name": "CP signal",
+        "name": "Charger-car link (control pilot)",
         "state": {
-          "a_12v": "A – 12 V (no car)",
-          "b1_9v": "B1 – 9 V",
-          "b2_9v": "B2 – 9 V",
-          "c1_6v": "C1 – 6 V",
-          "c2_6v": "C2 – 6 V",
+          "a_12v": "No car plugged in (A, 12 V)",
+          "b1_9v": "Car plugged in, charger not ready (B1, 9 V)",
+          "b2_9v": "Car plugged in, waiting for the car (B2, 9 V)",
+          "c1_6v": "Car asks to charge, charger not ready (C1, 6 V)",
+          "c2_6v": "Charging (C2, 6 V)",
           "error": "Error",
-          "d1_3v": "D1 – 3 V",
-          "d2_3v": "D2 – 3 V",
-          "e_0v": "E – 0 V",
-          "f_minus_12v": "F – −12 V"
+          "d1_3v": "Car asks to charge with ventilation, charger not ready (D1, 3 V)",
+          "d2_3v": "Charging with ventilation (D2, 3 V)",
+          "e_0v": "No signal: charger off or short circuit (E, 0 V)",
+          "f_minus_12v": "Charger fault (F, −12 V)"
         }
       },
       "rated_power": {
@@ -376,6 +376,9 @@
       },
       "log_size_kb": {
         "name": "Log file size"
+      },
+      "energy_total": {
+        "name": "Total energy charged"
       }
     },
     "number": {
@@ -393,7 +396,7 @@
     },
     "button": {
       "open_log": {
-        "name": "Open the log"
+        "name": "Log download link"
       }
     }
   },
@@ -404,7 +407,7 @@
         "step": {
           "init": {
             "title": "The log is above your threshold",
-            "description": "The log is **{size} MB**, above the **{limit} MB** threshold. Nothing is lost: logging continues.\n\n**Keep a copy first**: [⬇️ download the log]({url}) (link valid for 1 hour).\n\nThen choose:",
+            "description": "The log is **{size} MB**, above the **{limit} MB** threshold. Nothing is lost: logging continues.\n\n**Keep a copy first**: <a href=\"{url}\" target=\"_blank\">⬇️ download the log</a> (link valid for 1 hour).\n\nThen choose:",
             "menu_options": {
               "raise": "📈 Raise the alert threshold",
               "retention": "🗂️ Shorten the retention"

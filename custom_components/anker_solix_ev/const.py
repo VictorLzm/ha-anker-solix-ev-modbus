@@ -18,6 +18,11 @@ SUGGESTED_CURRENT = 16  # first value offered at setup: a common dedicated EV ci
 APP_FACTORY_CURRENT = 32  # the Anker app's factory setting: the likeliest value when the user never changed it
 NOMINAL_VOLTAGE = 230  # for the indicative 'configured max power' sensor
 
+
+def max_power(amps: float, phases: int) -> int:
+    """Indicative power in W for a current limit: the one rule for every 'max power' value."""
+    return round(amps * NOMINAL_VOLTAGE * phases)
+
 # Options
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_MAX_CURRENT = "max_current"  # A, chosen by the user
@@ -107,7 +112,7 @@ def parse(inp: list[int], hold: list[int]) -> dict:
         "status": STATUS.get(code),
         "current_setpoint": setpoint,
         "modbus_timeout": hold[3],
-        "max_power_configured": round(setpoint * NOMINAL_VOLTAGE * phases),
+        "max_power_configured": max_power(setpoint, phases),
     }
 
 

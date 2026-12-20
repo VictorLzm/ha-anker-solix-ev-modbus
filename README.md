@@ -4,7 +4,6 @@
 
 [![Downloads](https://img.shields.io/github/downloads/VictorLzm/ha-anker-solix-ev-modbus/total?label=downloads)](https://github.com/VictorLzm/ha-anker-solix-ev-modbus/releases) [![Latest release](https://img.shields.io/github/v/release/VictorLzm/ha-anker-solix-ev-modbus)](https://github.com/VictorLzm/ha-anker-solix-ev-modbus/releases/latest)
 
-> 🧪 **BETA: pre-release software, still being tested. Expect bugs; do not rely on it for safety.**
 >
 > ⚠️ **Unofficial project, not affiliated with Anker. Provided free of charge "as is", without any warranty. Use at your own risk.**
 > Read [DISCLAIMER.md](DISCLAIMER.md) before installing. MIT license ([LICENSE](LICENSE)).
@@ -26,7 +25,7 @@ Local integration for the **Anker SOLIX V1 Smart EV Charger (A5191)**. No YAML: 
 The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus:` hub that already points to it.
 
 ## Features
-- Sensors: status, power, current, voltage, session energy and duration, configured max power, peak power reached during the session, temperature, CP signal, log file size.
+- Sensors: status, power, current, voltage, session energy and duration, total energy charged (add it to the Energy dashboard, as a device), configured max power, peak power reached during the session, temperature, charger-car link (control pilot), log file size.
 - Controls: **Max charging current** slider in A, the charger's own unit (from 6 A up to your chosen limit), linked to a **Max charging power (equivalent)** field in kW: change either one and the other follows (kW is rounded down to whole amps). **Charging** switch (start / stop).
 - **Maximum current chosen by the user** at setup (and in the options), with a **safety warning to accept**: the current must suit the electrical installation (cable, breaker, RCD, contracted power) and the user alone is responsible for it. Raising the limit asks for acceptance again; lowering it does not. Every acceptance (date, terms version, chosen limit, limit stated for the Anker app) is kept in a history in the Home Assistant configuration.
 - The charger is never left above that limit, even when it resets itself to full power after a loss of communication.
@@ -34,7 +33,7 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 - `anker_solix_ev_session` event (`type: session_start | session_end`) for your automations.
 
 ## Log
-Set at setup, then in **Configure > Log**. Open it with the device's **Open the log** button: a notification appears with a download link (CSV) valid for one hour.
+Set at setup, then in **Configure > Log**. Open it with the device's **Log download link** button: a notification appears (bell 🔔, bottom left) with a download link (CSV) valid for one hour.
 
 - Pick the data to log, written to `config/anker_solix_ev/<serial number>.csv` (`;` separator).
 - Every X minutes / hours / days, and/or at fixed times (`08:00, 13:00, 20:00`), and/or at the start and end of each charge.

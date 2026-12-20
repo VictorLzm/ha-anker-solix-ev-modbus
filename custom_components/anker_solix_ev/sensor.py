@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from homeassistant.components.sensor import (
-    SensorDeviceClass as Dc, SensorEntity, SensorEntityDescription as D, SensorStateClass as Sc,
+    RestoreSensor, SensorDeviceClass as Dc, SensorEntity, SensorEntityDescription as D, SensorStateClass as Sc,
 )
 from homeassistant.const import (
     EntityCategory, UnitOfElectricCurrent as A, UnitOfElectricPotential as V, UnitOfEnergy,
     UnitOfInformation, UnitOfPower as W, UnitOfTemperature, UnitOfTime,
 )
 
-from .const import CP_SIGNAL, STATUS
+from .const import CP_SIGNAL, SESSION_CODES, STATUS
 from .entity import AnkerEntity
 
 DIAG = EntityCategory.DIAGNOSTIC
@@ -31,7 +31,7 @@ SENSORS = (
     _power("max_power_configured"),
     _power("peak_power"),
     D(key="session_energy", device_class=Dc.ENERGY, native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-      state_class=Sc.TOTAL, suggested_display_precision=2),  # resets each session
+      suggested_display_precision=2),  # resets each session: the Energy dashboard uses energy_total
     D(key="session_duration", device_class=Dc.DURATION, native_unit_of_measurement=UnitOfTime.SECONDS,
       suggested_unit_of_measurement=UnitOfTime.MINUTES),
     D(key="temperature", device_class=Dc.TEMPERATURE, native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -46,7 +46,7 @@ SENSORS = (
 
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
-    async_add_entities(AnkerSensor(entry.runtime_data, d) for d in SENSORS)
+    async_add_entities([*(AnkerSensor(entry.runtime_data, d) for d in SENSORS), EnergyTotalSensor(entry.runtime_data)])
 
 
 class AnkerSensor(AnkerEntity, SensorEntity):
@@ -57,3 +57,40 @@ class AnkerSensor(AnkerEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data.get(self.entity_description.key)
+
+
+class EnergyTotalSensor(AnkerEntity, RestoreSensor):
+    """Energy charged since install, for the Energy dashboard: the charger only counts per session."""
+
+    _attr_device_class = Dc.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = Sc.TOTAL_INCREASING
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coord) -> None:
+        super().__init__(coord, "energy_total")
+        self._total, self._last, self._was_active = 0.0, None, False
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (old := await self.async_get_last_sensor_data()) and old.native_value is not None:
+            self._total = float(old.native_value)
+        self._count()
+
+    def _handle_coordinator_update(self) -> None:
+        self._count()
+        super()._handle_coordinator_update()
+
+    def _count(self) -> None:
+        # shortcut: energy charged while HA is down is not counted (never double-counted); fine for a home charger.
+        d = self.coordinator.data
+        energy, active = d["session_energy"], d["status_code"] in SESSION_CODES
+        if active or self._was_active or self._last is None:  # idle readings are ignored: they may jump back
+            if self._last is not None:
+                self._total += energy - self._last if energy >= self._last else energy  # lower: a new session from 0
+            self._last = energy
+        self._was_active = active
+
+    @property
+    def native_value(self) -> float:
+        return round(self._total, 3)

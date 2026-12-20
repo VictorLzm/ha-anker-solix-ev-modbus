@@ -155,6 +155,17 @@ def test_limit_written_back():
     assert writes == [(co.REG_MAX_CURRENT, 160)]
     assert data["current_setpoint"] == 16 and data["max_power_configured"] == 3680
 
+    async def failing_write(address, value):
+        raise co.ChargerError("refused")
+
+    c.async_write = failing_write  # a failed write-back keeps the fresh readings instead of going offline
+    co.read_all = fake_read
+    try:
+        data = asyncio.run(co.AnkerCoordinator._async_update_data(c))
+    finally:
+        co.read_all = real
+    assert data["current_setpoint"] == 32 and data["power"] == 0
+
 
 def test_no_log_row_when_offline():
     """After a failed read the coordinator still holds the last values: they must not be logged as current."""
@@ -165,6 +176,10 @@ def test_no_log_row_when_offline():
                          words={"scheduled": "scheduled"}, comma=False, _write=lambda row: row)
     DataLogger._log(lg, "scheduled")
     assert tasks == []
+    lg.words["session_end"] = "charge end"  # the first read after an outage sees the end: it is fresh, log it
+    DataLogger._log(lg, "session_end")
+    assert len(tasks) == 1
+    tasks.clear()
     lg.coord.last_update_success = True
     DataLogger._log(lg, "scheduled")
     assert len(tasks) == 1 and tasks[0][2] == 1000
@@ -190,6 +205,40 @@ def test_setup_failure_closes_client():
     finally:
         integ.AnkerCoordinator = real
     assert closed == [True]
+
+
+def test_export_name():
+    """The download is named after the charger as the user named it, plus the local export time."""
+    import anker_solix_ev.datalog as dl
+    real = dl.dr.async_get, dl.dr.async_entries_for_config_entry
+    dev = SimpleNamespace(name="Anker SOLIX EV Charger", name_by_user="Borne Garage")
+    devices = [dev]
+    dl.dr.async_get = lambda hass: None
+    dl.dr.async_entries_for_config_entry = lambda reg, entry_id: devices
+    entry = SimpleNamespace(entry_id="e1", title="Anker A5191X")
+    try:
+        name = dl.export_name(None, entry)
+        assert name.startswith("borne_garage_20") and name.endswith(".csv"), name
+        dev.name_by_user = None
+        assert dl.export_name(None, entry).startswith("anker_solix_ev_charger_")
+        devices.clear()  # no device yet: fall back to the entry title
+        assert dl.export_name(None, entry).startswith("anker_a5191x_")
+    finally:
+        dl.dr.async_get, dl.dr.async_entries_for_config_entry = real
+
+
+def test_energy_total():
+    """The Energy dashboard total: adds each session once, ignores idle jumps, starts again after a new session."""
+    from anker_solix_ev.sensor import EnergyTotalSensor
+    sensor = EnergyTotalSensor.__new__(EnergyTotalSensor)
+    sensor._total, sensor._last, sensor._was_active = 0.0, None, False
+    steps = [(2, 0.0), (2, 1.0), (2, 2.5), (1, 2.6),  # session: 2.6 kWh, ends on the idle reading
+             (1, 0.0), (1, 2.6),                       # idle: the charger may show 0 then the old value
+             (2, 0.4), (2, 1.0), (1, 1.0)]             # next session: 1.0 kWh
+    for code, energy in steps:
+        sensor.coordinator = SimpleNamespace(data={"status_code": code, "session_energy": energy})
+        sensor._count()
+    assert round(sensor._total, 3) == 3.6, sensor._total
 
 
 if __name__ == "__main__":

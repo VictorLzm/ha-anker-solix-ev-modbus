@@ -1,4 +1,4 @@
-"""'Open the log' button: posts a notification with a download link valid for one hour."""
+"""'Log download link' button: posts a notification with a download link valid for one hour."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -28,7 +28,7 @@ class OpenLog(AnkerEntity, ButtonEntity):
         if exists:
             # Signed for the user who pressed the button (their websocket session), 1 h.
             url = async_sign_path(self.hass, f"/api/{DOMAIN}/log/{self._entry_id}", timedelta(hours=1))
-            msg = (f"[⬇️ Télécharger le journal / Download the log (CSV)]({url})\n\n"
+            msg = (f'<a href="{url}" target="_blank">⬇️ Télécharger le journal / Download the log (CSV)</a>\n\n'  # target: else HA opens it in-app
                    f"Lien valable 1 heure / Link valid for 1 hour. Fichier / File : `{path}`")
         else:
             msg = ("Le journal est encore vide : il se remplira selon la périodicité choisie dans les options.\n\n"

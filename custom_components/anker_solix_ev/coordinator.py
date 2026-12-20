@@ -16,8 +16,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_MAX_CURRENT, CONF_SCAN_INTERVAL, DEFAULT_PORT, DEFAULTS, DEVICE_ID, DOMAIN,
-    HOLD_COUNT, HOLD_START, INPUT_COUNT, INPUT_START, NOMINAL_VOLTAGE, REG_MAX_CURRENT, SESSION_CODES,
-    parse,
+    HOLD_COUNT, HOLD_START, INPUT_COUNT, INPUT_START, REG_MAX_CURRENT, SESSION_CODES,
+    max_power, parse,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -61,16 +61,19 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         try:
             async with self._lock:
                 data = await read_all(self.client)
-            cap = self.opts[CONF_MAX_CURRENT]
-            # The charger falls back to 32 A after a Modbus timeout: put the user's limit back.
-            if data["current_setpoint"] > cap:
-                _LOGGER.warning("Charger setpoint %s A was above the %s A limit chosen by the user; limit written back", data["current_setpoint"], cap)
-                await self.async_write(REG_MAX_CURRENT, round(cap * 10))
-                data["current_setpoint"] = cap
-                data["max_power_configured"] = round(cap * NOMINAL_VOLTAGE * data["phases"])
         except Exception as err:  # pymodbus raises many types; any of them means "offline"
             self.client.close()
             raise UpdateFailed(f"Anker charger unreachable: {err}") from err
+        cap = self.opts[CONF_MAX_CURRENT]
+        # The charger falls back to 32 A after a Modbus timeout: put the user's limit back.
+        if data["current_setpoint"] > cap:
+            _LOGGER.warning("Charger setpoint %s A was above the %s A limit chosen by the user; writing the limit back", data["current_setpoint"], cap)
+            try:
+                await self.async_write(REG_MAX_CURRENT, round(cap * 10))
+                data["current_setpoint"] = cap
+                data["max_power_configured"] = max_power(cap, data["phases"])
+            except ChargerError as err:  # keep the fresh readings; the next poll retries
+                _LOGGER.error("Could not write the %s A limit back: %s", cap, err)
         self._track_session(data)
         data["log_size_kb"] = self.log_size_kb
         return data
