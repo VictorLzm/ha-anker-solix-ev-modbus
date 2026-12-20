@@ -15,9 +15,6 @@ from .const import (
     CONF_LOG_MAX_SIZE, CONF_LOG_RETENTION, CONF_LOG_RETENTION_UNIT, DEFAULTS, DOMAIN, RETENTION_UNITS,
 )
 
-DEFAULT_RAISE_MB = 20
-
-
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict | None) -> RepairsFlow:
     return LogSizeFlow(data["entry_id"])
 
@@ -61,7 +58,7 @@ class LogSizeFlow(RepairsFlow):
             else:
                 return self._update({CONF_LOG_MAX_SIZE: new})
         # 20 MB, or double the current size once the log is past that.
-        suggested = max(DEFAULT_RAISE_MB, opts[CONF_LOG_MAX_SIZE] + 1, math.ceil(size_mb * 2))
+        suggested = max(DEFAULTS[CONF_LOG_MAX_SIZE],opts[CONF_LOG_MAX_SIZE] + 1, math.ceil(size_mb * 2))
         schema = vol.Schema({vol.Required(CONF_LOG_MAX_SIZE, default=suggested): sel.NumberSelector(
             sel.NumberSelectorConfig(min=1, max=100000, step=1, unit_of_measurement="MB",
                                      mode=sel.NumberSelectorMode.BOX))})

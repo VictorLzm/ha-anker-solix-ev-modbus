@@ -86,9 +86,13 @@ class EnergyTotalSensor(AnkerEntity, RestoreSensor):
         d = self.coordinator.data
         energy, active = d["session_energy"], d["status_code"] in SESSION_CODES
         if active or self._was_active or self._last is None:  # idle readings are ignored: they may jump back
-            if self._last is not None:
-                self._total += energy - self._last if energy >= self._last else energy  # lower: a new session from 0
-            self._last = energy
+            if self._last is None:
+                self._last = energy
+            elif energy >= self._last:
+                self._total, self._last = self._total + energy - self._last, energy
+            elif not self._was_active:  # lower on the first active read: a new session from 0
+                self._total, self._last = self._total + energy, energy
+            # lower mid-session (incl. pauses): a bad reading, ignored so it is never counted twice
         self._was_active = active
 
     @property

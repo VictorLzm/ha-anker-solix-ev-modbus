@@ -146,7 +146,7 @@ def test_limit_written_back():
         writes.append((address, value))
 
     c = SimpleNamespace(_lock=asyncio.Lock(), client=None, opts={"max_current": 16}, async_write=fake_write,
-                        _track_session=lambda d: None, log_size_kb=None)
+                        _track_session=lambda d: None, log_size_kb=None, _writeback_failed=False)
     real, co.read_all = co.read_all, fake_read
     try:
         data = asyncio.run(co.AnkerCoordinator._async_update_data(c))
@@ -165,6 +165,7 @@ def test_limit_written_back():
     finally:
         co.read_all = real
     assert data["current_setpoint"] == 32 and data["power"] == 0
+    assert c._writeback_failed  # the next failures log at debug level only
 
 
 def test_no_log_row_when_offline():
@@ -227,6 +228,29 @@ def test_export_name():
         dl.dr.async_get, dl.dr.async_entries_for_config_entry = real
 
 
+def test_number_writes_stay_in_limit():
+    """The A and kW fields never write above the user's limit or below 6 A; kW rounds down to whole amps."""
+    import asyncio
+    from anker_solix_ev import number
+    writes = []
+
+    async def fake_write(address, value):
+        writes.append((address, value))
+
+    async def no_refresh():
+        pass
+
+    coord = SimpleNamespace(data={"phases": 1, "current_setpoint": 16}, async_write=fake_write,
+                            async_update_listeners=lambda: None, async_request_refresh=no_refresh)
+    for cls, value in [(number.MaxPower, 99), (number.MaxPower, 3.7), (number.MaxPower, 3.0),
+                       (number.MaxPower, 1.0), (number.MaxCurrent, 40), (number.MaxCurrent, 2)]:
+        entity = cls.__new__(cls)
+        entity.coordinator, entity.limit = coord, 16
+        asyncio.run(entity.async_set_native_value(value))
+    assert [v for _, v in writes] == [160, 160, 130, 60, 160, 60], writes
+    assert {a for a, _ in writes} == {number.REG_MAX_CURRENT}
+
+
 def test_energy_total():
     """The Energy dashboard total: adds each session once, ignores idle jumps, starts again after a new session."""
     from anker_solix_ev.sensor import EnergyTotalSensor
@@ -234,11 +258,12 @@ def test_energy_total():
     sensor._total, sensor._last, sensor._was_active = 0.0, None, False
     steps = [(2, 0.0), (2, 1.0), (2, 2.5), (1, 2.6),  # session: 2.6 kWh, ends on the idle reading
              (1, 0.0), (1, 2.6),                       # idle: the charger may show 0 then the old value
-             (2, 0.4), (2, 1.0), (1, 1.0)]             # next session: 1.0 kWh
+             (2, 0.4), (2, 1.0), (1, 1.0),             # next session: 1.0 kWh
+             (2, 0.5), (3, 0.0), (3, 0.5), (2, 0.8)]   # a 0 read during a pause is not a new session: 0.8 kWh
     for code, energy in steps:
         sensor.coordinator = SimpleNamespace(data={"status_code": code, "session_energy": energy})
         sensor._count()
-    assert round(sensor._total, 3) == 3.6, sensor._total
+    assert round(sensor._total, 3) == 4.4, sensor._total
 
 
 if __name__ == "__main__":

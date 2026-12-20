@@ -53,6 +53,7 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         self._lock = asyncio.Lock()
         self.in_session: bool | None = None  # None until the first read
         self.peak_power = 0
+        self._writeback_failed = False
         self.log_size_kb: float | None = None
         self.log_path = None  # set by DataLogger
         self.session_listeners: list[Callable[[str], None]] = []
@@ -72,8 +73,11 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
                 await self.async_write(REG_MAX_CURRENT, round(cap * 10))
                 data["current_setpoint"] = cap
                 data["max_power_configured"] = max_power(cap, data["phases"])
+                self._writeback_failed = False
             except ChargerError as err:  # keep the fresh readings; the next poll retries
-                _LOGGER.error("Could not write the %s A limit back: %s", cap, err)
+                # Once per failure streak, not every poll.
+                (_LOGGER.debug if self._writeback_failed else _LOGGER.error)("Could not write the %s A limit back: %s", cap, err)
+                self._writeback_failed = True
         self._track_session(data)
         data["log_size_kb"] = self.log_size_kb
         return data
