@@ -407,7 +407,7 @@
         "step": {
           "init": {
             "title": "The log is above your threshold",
-            "description": "The log is **{size} MB**, above the **{limit} MB** threshold. Nothing is lost: logging continues.\n\n**Keep a copy first**: <a href=\"{url}\" target=\"_blank\">⬇️ download the log</a> (link valid for 1 hour).\n\nThen choose:",
+            "description": "The log is **{size} MB**, above the **{limit} MB** threshold. Nothing is lost: logging continues.\n\n**Keep a copy first**: {link} (link valid for 1 hour).\n\nThen choose:",
             "menu_options": {
               "raise": "📈 Raise the alert threshold",
               "retention": "🗂️ Shorten the retention"

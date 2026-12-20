@@ -42,11 +42,13 @@ class LogSizeFlow(RepairsFlow):
         if self.hass.config_entries.async_get_entry(self.entry_id) is None:  # integration removed
             return self.async_abort(reason="entry_removed")
         _, opts, size_mb = self._state()
-        # Fresh link for whoever opens the Repair, valid 1 h.
+        # Fresh link for whoever opens the Repair, valid 1 h. HTML here, not in translations (hassfest);
+        # target: else the HA frontend opens the link in-app instead of downloading.
         url = async_sign_path(self.hass, f"/api/{DOMAIN}/log/{self.entry_id}", timedelta(hours=1))
+        link = f'<a href="{url}" target="_blank">⬇️ CSV</a>'
         return self.async_show_menu(
             step_id="init", menu_options=["raise", "retention"],
-            description_placeholders={"size": f"{size_mb:.1f}", "limit": str(opts[CONF_LOG_MAX_SIZE]), "url": url},
+            description_placeholders={"size": f"{size_mb:.1f}", "limit": str(opts[CONF_LOG_MAX_SIZE]), "link": link},
         )
 
     async def async_step_raise(self, user_input=None):

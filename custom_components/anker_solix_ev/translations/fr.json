@@ -407,7 +407,7 @@
         "step": {
           "init": {
             "title": "Le journal dépasse le seuil choisi",
-            "description": "Le journal pèse **{size} Mo**, au-delà du seuil de **{limit} Mo**. Rien n'est perdu : l'enregistrement continue.\n\n**Gardez une copie d'abord** : <a href=\"{url}\" target=\"_blank\">⬇️ télécharger le journal</a> (lien valable 1 h).\n\nPuis choisissez :",
+            "description": "Le journal pèse **{size} Mo**, au-delà du seuil de **{limit} Mo**. Rien n'est perdu : l'enregistrement continue.\n\n**Gardez une copie d'abord** : {link} (lien valable 1 h).\n\nPuis choisissez :",
             "menu_options": {
               "raise": "📈 Relever le seuil d'alerte",
               "retention": "🗂️ Raccourcir la durée de conservation"
