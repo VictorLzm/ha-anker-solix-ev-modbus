@@ -51,6 +51,8 @@ Based on Anker's V1.0.0 protocol, with gains corrected on real hardware (current
 ## Tests
 `python tests/test_anker.py` (with a Python environment where Home Assistant is installed).
 
+To try the integration without a real charger: `python tests/fake_charger.py`, then add it in Home Assistant with the IP `127.0.0.1` and port `5020`. Type `start`, `amps 32`, `refuse`… to drive it.
+
 ## Legal notice
 Free, volunteer, non-commercial open-source project, not affiliated with or endorsed by Anker Innovations; "Anker" and "SOLIX" are trademarks of their owners. Software provided "as is", without warranty; to the extent permitted by law, the authors are not liable for damage arising from its use. The power setting is the user's sole responsibility and does not replace electrical protection devices. Not intended for public charging points or professional use. Full terms (EN / FR): [DISCLAIMER.md](DISCLAIMER.md).
 

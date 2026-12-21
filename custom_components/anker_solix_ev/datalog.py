@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import csv
 from datetime import datetime, timedelta
+import logging
 from pathlib import Path
 import re
 
@@ -23,6 +24,7 @@ from .const import (
 )
 from .coordinator import AnkerCoordinator
 
+_LOGGER = logging.getLogger(__name__)
 TIME_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 
 
@@ -128,7 +130,12 @@ class DataLogger:
 
     async def async_start(self) -> None:
         unsub = self.entry.async_on_unload
-        if not self.fields:
+        unsub(async_track_time_interval(self.hass, self._prune, timedelta(days=1)))
+        try:
+            await self._prune()
+        except OSError as err:  # e.g. disk full: the charger and its current limit matter more than the log
+            _LOGGER.error("Could not clean up the log %s: %s", self.path, err)
+        if not self.fields:  # nothing more to log, but the old rows still expire
             return
         if (every := timedelta(**self.opts[CONF_LOG_EVERY])) >= timedelta(minutes=1):
             unsub(async_track_time_interval(self.hass, self._scheduled, every))
@@ -138,8 +145,6 @@ class DataLogger:
         if self.opts[CONF_LOG_ON_SESSION]:
             self.coord.session_listeners.append(self._log)
             unsub(lambda: self.coord.session_listeners.remove(self._log))
-        unsub(async_track_time_interval(self.hass, self._prune, timedelta(days=1)))
-        await self._prune()
 
     async def _prune(self, _now=None) -> None:
         days = self.opts[CONF_LOG_RETENTION] * RETENTION_UNITS[self.opts[CONF_LOG_RETENTION_UNIT]]

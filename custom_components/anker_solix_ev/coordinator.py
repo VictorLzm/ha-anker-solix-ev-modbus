@@ -78,6 +78,8 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
             except ChargerError as err:  # keep the fresh readings; the next poll retries
                 (_LOGGER.debug if self._writeback_failed else _LOGGER.error)("Could not write the %s A limit back: %s", cap, err)
                 self._writeback_failed = True
+        else:
+            self._writeback_failed = False  # back under the limit: the next failure is news again
         self._track_session(data)
         data["log_size_kb"] = self.log_size_kb
         return data

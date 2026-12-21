@@ -52,6 +52,8 @@ Basé sur le protocole Anker V1.0.0, gains corrigés sur matériel réel (intens
 ## Tests
 `python tests/test_anker.py` (avec un Python où Home Assistant est installé).
 
+Pour essayer l'intégration sans vraie borne : `python tests/fake_charger.py`, puis ajoutez-la dans Home Assistant avec l'IP `127.0.0.1` et le port `5020`. Tapez `start`, `amps 32`, `refuse`… pour la piloter.
+
 ## Avertissement légal
 Projet libre, gratuit, bénévole et non commercial, sans lien avec Anker Innovations ni approbation de sa part ; « Anker » et « SOLIX » sont des marques de leurs titulaires. Logiciel fourni « en l'état », sans garantie ; dans les limites permises par la loi, les auteurs ne sont pas responsables des dommages liés à son utilisation. Le réglage de puissance relève de la seule responsabilité de l'utilisateur et ne remplace pas les protections électriques. Non destiné aux bornes ouvertes au public ni à un usage professionnel. Conditions complètes (FR / EN) : [DISCLAIMER.md](DISCLAIMER.md).
 

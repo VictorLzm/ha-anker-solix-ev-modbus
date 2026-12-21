@@ -5,14 +5,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components"))
+from fake_charger import HOLD, INP, FakeCharger
 from anker_solix_ev.const import parse
 from anker_solix_ev.const import DEFAULTS, LOG_HEADER, LOG_WORDS, STATUS
 from anker_solix_ev.datalog import estimate, parse_times, prune, write_row
 from anker_solix_ev.coordinator import AnkerCoordinator
-
-# Captured from a real A5191 (fw 1.0.6), idle, setpoint 16 A; serial number replaced by a fake one.
-INP = [7, 16693, 12601, 12544, 0, 0, 0, 0, 0, 0, 0, 16693, 12601, 12628, 17747, 21552, 12336, 12336, 12544, 0, 0, 0, 0, 12590, 12334, 13870, 13824, 0, 0, 12590, 12334, 12334, 12288, 0, 0, 0, 7400, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2300, 0, 0, 3972, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12083, 0, 64986, 192, 0, 100, 0, 0, 1, 1]
-HOLD = [0, 160, 0, 120, 60, 0]
 
 
 def test_parse_real_registers():
@@ -150,6 +147,9 @@ def test_limit_written_back():
     async def fake_read(_client):
         return {"current_setpoint": 32, "phases": 1, "status_code": 0, "power": 0}
 
+    async def fake_read_ok(_client):
+        return {"current_setpoint": 16, "phases": 1, "status_code": 0, "power": 0}
+
     async def fake_write(address, value):
         writes.append((address, value))
 
@@ -177,6 +177,11 @@ def test_limit_written_back():
         assert len(logs) == 2  # one warning, one error
         asyncio.run(co.AnkerCoordinator._async_update_data(c))
         assert len(logs) == 2  # still refused: nothing more
+        co.read_all = fake_read_ok  # back under the limit by itself, then above it again
+        asyncio.run(co.AnkerCoordinator._async_update_data(c))
+        co.read_all = fake_read
+        asyncio.run(co.AnkerCoordinator._async_update_data(c))
+        assert len(logs) == 4  # a new problem: reported again
     finally:
         co.read_all = real
         co._LOGGER.removeHandler(handler)
@@ -265,6 +270,72 @@ def test_number_writes_stay_in_limit():
         asyncio.run(entity.async_set_native_value(value))
     assert [v for _, v in writes] == [160, 160, 130, 60, 160, 60], writes
     assert {a for a, _ in writes} == {number.REG_MAX_CURRENT}
+
+
+def test_disk_error_never_blocks_setup():
+    """A full disk at startup, with logging off or on: the charger must still load, and old rows still expire."""
+    import asyncio
+    import anker_solix_ev.datalog as dl
+    calls = []
+
+    def full(*_args):
+        calls.append(1)
+        raise OSError(28, "No space left on device")
+
+    async def executor(fn, *args):
+        return fn(*args)
+
+    real = dl.prune, dl.async_track_time_interval
+    dl.prune, dl.async_track_time_interval = full, lambda *a: None
+    dl._LOGGER.disabled = True
+    try:
+        for fields in ([], ["power"]):
+            coord = SimpleNamespace(opts={**DEFAULTS, "log_retention": 30, "log_fields": fields}, session_listeners=[])
+            hass = SimpleNamespace(config=SimpleNamespace(path=lambda *p: "/".join(p), language="en"),
+                                   async_add_executor_job=executor)
+            entry = SimpleNamespace(unique_id="x", entry_id="e", async_on_unload=lambda unsub: None)
+            asyncio.run(dl.DataLogger(hass, entry, coord).async_start())
+            assert len(coord.session_listeners) == len(fields)  # the rest of the setup went on
+    finally:
+        dl.prune, dl.async_track_time_interval = real
+        dl._LOGGER.disabled = False
+    assert len(calls) == 2
+
+
+def test_over_modbus():
+    """The real client code against the fake charger: read, write, a refused write, start and stop."""
+    import asyncio
+    from pymodbus.client import AsyncModbusTcpClient
+    from anker_solix_ev import coordinator as co
+
+    async def run():
+        fake = FakeCharger()
+        async with await asyncio.start_server(fake.serve, "127.0.0.1", 0) as server:
+            client = AsyncModbusTcpClient("127.0.0.1", port=server.sockets[0].getsockname()[1], timeout=2)
+            c = SimpleNamespace(_lock=asyncio.Lock(), client=client)
+            write = lambda address, value: co.AnkerCoordinator.async_write(c, address, value)
+            try:
+                assert (await co.read_all(client))["status"] == "idle"
+                await write(co.REG_MAX_CURRENT, 100)
+                await write(21000, 1)
+                fake.tick(3600)
+                d = await co.read_all(client)
+                assert (d["status"], d["current_setpoint"], d["power"], d["session_energy"]) == ("charging", 10, 2300, 2.3)
+                fake.refuse = True
+                try:
+                    await write(co.REG_MAX_CURRENT, 160)
+                except co.ChargerError:
+                    pass
+                else:
+                    raise AssertionError("a refused write must raise")
+                fake.refuse = False
+                await write(21000, 2)
+                d = await co.read_all(client)
+                assert d["status"] == "charging_completed" and d["power"] == 0 and d["current_setpoint"] == 10
+            finally:
+                client.close()
+
+    asyncio.run(run())
 
 
 def test_log_button_works_offline():
