@@ -90,9 +90,9 @@ class EnergyTotalSensor(AnkerEntity, RestoreSensor):
                 self._last = energy
             elif energy >= self._last:
                 self._total, self._last = self._total + energy - self._last, energy
-            elif not self._was_active:  # lower on the first active read: a new session from 0
+            elif not self._was_active or energy > 0:  # a new session from 0, or the counter restarted mid-session
                 self._total, self._last = self._total + energy, energy
-            # lower mid-session (incl. pauses): a bad reading, ignored so it is never counted twice
+            # 0 mid-session (incl. pauses): a bad reading, ignored so it is never counted twice
         self._was_active = active
 
     @property

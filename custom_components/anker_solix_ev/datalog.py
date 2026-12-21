@@ -41,7 +41,7 @@ def write_row(path: Path, header: list[str], row: list) -> int:
     """Append a row; start a new file if the column set changed. Returns the file size."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        with path.open(encoding="utf-8") as f:
+        with path.open(encoding="utf-8", errors="replace") as f:  # re-saved in another encoding: set aside below
             old = f.readline().rstrip("\r\n").split(";")
         if old != header:  # keep the old file rather than mixing columns
             path.rename(path.with_name(f"{path.stem}_{dt_util.now():%Y%m%d_%H%M%S}.csv"))
@@ -57,7 +57,7 @@ def write_row(path: Path, header: list[str], row: list) -> int:
 def _older(line: str, cutoff: datetime) -> bool:
     try:
         return datetime.fromisoformat(line.split(";", 1)[0]) < cutoff
-    except ValueError:  # edited by hand or by a spreadsheet: keep it rather than fail every day
+    except (ValueError, TypeError):  # edited by hand or by a spreadsheet (TypeError: no time zone): keep it
         return False
 
 
@@ -65,11 +65,12 @@ def prune(path: Path, cutoff: datetime) -> int:
     """Drop rows older than cutoff. Returns the file size (0 if no file)."""
     if not path.exists():
         return 0
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    # surrogateescape: bytes that are not UTF-8 go back unchanged; a damaged journal must never stop the setup
+    lines = path.read_text(encoding="utf-8", errors="surrogateescape").splitlines(keepends=True)
     keep = lines[:1] + [line for line in lines[1:] if not _older(line, cutoff)]
     if len(keep) != len(lines):
         tmp = path.with_suffix(".tmp")
-        tmp.write_text("".join(keep), encoding="utf-8")
+        tmp.write_text("".join(keep), encoding="utf-8", errors="surrogateescape")
         tmp.replace(path)  # atomic: a crash never leaves a half-written journal
     return path.stat().st_size
 

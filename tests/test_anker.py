@@ -1,6 +1,6 @@
 """Run: python -m pytest tests  (or plain python tests/test_anker.py) with Home Assistant installed."""
 from datetime import datetime, timedelta, timezone
-import sys, tempfile
+import logging, sys, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -121,6 +121,14 @@ def test_prune_keeps_unreadable_lines():
         p.write_text("Date;Event\n2000-01-01T00:00:00+00:00;old\n01/02/2026 10:00;excel\n2099-01-01T00:00:00+00:00;new\n")
         prune(p, datetime(2026, 1, 1, tzinfo=timezone.utc))
         assert p.read_text().splitlines() == ["Date;Event", "01/02/2026 10:00;excel", "2099-01-01T00:00:00+00:00;new"]
+        # Re-saved by Excel in the Windows encoding, with a date that lost its time zone.
+        kept = "Date;Événement\n2000-01-01 10:00:00;début\n".encode("cp1252")
+        p.write_bytes(kept + b"2000-01-01T00:00:00+00:00;old\n")
+        prune(p, datetime(2026, 1, 1, tzinfo=timezone.utc))
+        assert p.read_bytes() == kept  # only the old row goes, the other bytes are untouched
+        write_row(p, ["Date", "Événement"], ["2099-01-01T00:00:00+00:00", "new"])  # damaged header: file set aside
+        assert p.read_text(encoding="utf-8").splitlines() == ["Date;Événement", "2099-01-01T00:00:00+00:00;new"]
+        assert [f.read_bytes() for f in Path(tmp).glob("x_*.csv")] == [kept]
 
 
 def test_readme_terms_match_disclaimer():
@@ -159,11 +167,19 @@ def test_limit_written_back():
         raise co.ChargerError("refused")
 
     c.async_write = failing_write  # a failed write-back keeps the fresh readings instead of going offline
+    logs = []
+    handler = logging.Handler(logging.WARNING)
+    handler.emit = logs.append
+    co._LOGGER.addHandler(handler)
     co.read_all = fake_read
     try:
         data = asyncio.run(co.AnkerCoordinator._async_update_data(c))
+        assert len(logs) == 2  # one warning, one error
+        asyncio.run(co.AnkerCoordinator._async_update_data(c))
+        assert len(logs) == 2  # still refused: nothing more
     finally:
         co.read_all = real
+        co._LOGGER.removeHandler(handler)
     assert data["current_setpoint"] == 32 and data["power"] == 0
     assert c._writeback_failed  # the next failures log at debug level only
 
@@ -251,6 +267,14 @@ def test_number_writes_stay_in_limit():
     assert {a for a, _ in writes} == {number.REG_MAX_CURRENT}
 
 
+def test_log_button_works_offline():
+    """The journal is on the HA server: its download button must not go grey with the charger."""
+    from anker_solix_ev.button import OpenLog
+    button = OpenLog.__new__(OpenLog)
+    button.coordinator = SimpleNamespace(last_update_success=False)
+    assert button.available
+
+
 def test_energy_total():
     """The Energy dashboard total: adds each session once, ignores idle jumps, starts again after a new session."""
     from anker_solix_ev.sensor import EnergyTotalSensor
@@ -259,11 +283,12 @@ def test_energy_total():
     steps = [(2, 0.0), (2, 1.0), (2, 2.5), (1, 2.6),  # session: 2.6 kWh, ends on the idle reading
              (1, 0.0), (1, 2.6),                       # idle: the charger may show 0 then the old value
              (2, 0.4), (2, 1.0), (1, 1.0),             # next session: 1.0 kWh
-             (2, 0.5), (3, 0.0), (3, 0.5), (2, 0.8)]   # a 0 read during a pause is not a new session: 0.8 kWh
+             (2, 0.5), (3, 0.0), (3, 0.5), (2, 0.8),   # a 0 read during a pause is not a new session: 0.8 kWh
+             (2, 0.3), (2, 0.6)]                       # the charger lost power and counts from 0 again: 0.6 kWh
     for code, energy in steps:
         sensor.coordinator = SimpleNamespace(data={"status_code": code, "session_energy": energy})
         sensor._count()
-    assert round(sensor._total, 3) == 4.4, sensor._total
+    assert round(sensor._total, 3) == 5.0, sensor._total
 
 
 def test_new_address_reloads_once():

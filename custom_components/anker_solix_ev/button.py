@@ -17,6 +17,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 
 class OpenLog(AnkerEntity, ButtonEntity):
     _attr_icon = "mdi:file-table-outline"
+    available = True  # the file is on the HA server: no need for the charger to be online
 
     def __init__(self, coord, entry_id: str) -> None:
         super().__init__(coord, "open_log")

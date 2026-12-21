@@ -68,14 +68,14 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         cap = self.opts[CONF_MAX_CURRENT]
         # The charger falls back to 32 A after a Modbus timeout: put the user's limit back.
         if data["current_setpoint"] > cap:
-            _LOGGER.warning("Charger setpoint %s A was above the %s A limit chosen by the user; writing the limit back", data["current_setpoint"], cap)
+            # Once per failure streak, not every poll (same for the error below).
+            (_LOGGER.debug if self._writeback_failed else _LOGGER.warning)("Charger setpoint %s A was above the %s A limit chosen by the user; writing the limit back", data["current_setpoint"], cap)
             try:
                 await self.async_write(REG_MAX_CURRENT, round(cap * 10))
                 data["current_setpoint"] = cap
                 data["max_power_configured"] = max_power(cap, data["phases"])
                 self._writeback_failed = False
             except ChargerError as err:  # keep the fresh readings; the next poll retries
-                # Once per failure streak, not every poll.
                 (_LOGGER.debug if self._writeback_failed else _LOGGER.error)("Could not write the %s A limit back: %s", cap, err)
                 self._writeback_failed = True
         self._track_session(data)
