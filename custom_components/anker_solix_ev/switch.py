@@ -18,7 +18,8 @@ class Charging(AnkerEntity, SwitchEntity):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.data["status"] == "charging"
+        # On during a pause by the car too: the session goes on, so the switch must still offer "stop".
+        return self.coordinator.data["status"] in ("charging", "vehicle_paused")
 
     async def async_turn_on(self, **kwargs) -> None:
         await self.coordinator.async_write(REG_COMMAND, 1)

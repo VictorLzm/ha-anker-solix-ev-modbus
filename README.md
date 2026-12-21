@@ -26,9 +26,9 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 
 ## Features
 - Sensors: status, power, current, voltage, session energy and duration, total energy charged (add it to the Energy dashboard, as a device), configured max power, peak power reached during the session, temperature, charger-car link (control pilot), log file size.
-- Controls: **Max charging current** slider in A, the charger's own unit (from 6 A up to your chosen limit), linked to a **Max charging power (equivalent)** field in kW: change either one and the other follows (kW is rounded down to whole amps). **Charging** switch (start / stop).
+- Controls: **Max charging current** slider in A, the charger's own unit (from 6 A up to your chosen limit), linked to a **Max charging power (equivalent)** field in kW: change either one and the other follows (kW is rounded down to whole amps). **Charging** switch (start / stop); it stays on while the car pauses the charge.
 - **Maximum current chosen by the user** at setup (and in the options), with a **safety warning to accept**: the current must suit the electrical installation (cable, breaker, RCD, contracted power) and the user alone is responsible for it. Raising the limit asks for acceptance again; lowering it does not. Every acceptance (date, terms version, chosen limit, limit stated for the Anker app) is kept in a history in the Home Assistant configuration.
-- The charger is never left above that limit, even when it resets itself to full power after a loss of communication.
+- The charger is never left above that limit, even when it resets itself to full power after a loss of communication. A lower value set with the slider is not remembered after such a loss: for a lasting cap, lower the limit in the options.
 - The "configured max power" sensor is indicative: setpoint × 230 V × phases (single-phase: 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW).
 - `anker_solix_ev_session` event (`type: session_start | session_end`) for your automations.
 
@@ -36,7 +36,7 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 Set at setup, then in **Configure > Log**. Open it with the device's **Log download link** button: a notification appears (bell 🔔, bottom left) with a download link (CSV) valid for one hour.
 
 - Pick the data to log, written to `config/anker_solix_ev/<serial number>.csv` (`;` separator).
-- Every X minutes / hours / days, and/or at fixed times (`08:00, 13:00, 20:00`), and/or at the start and end of each charge.
+- Every X minutes / hours / days, and/or at fixed times (`08:00, 13:00, 20:00`), and/or at the start and end of each charge. The "every X" count starts again when Home Assistant restarts: for one line a day or less, use fixed times.
 - Keep it for X days / weeks / years, or `0` = since creation.
 - Log language: English, French or Spanish (column headers, events, statuses; decimal comma in French and Spanish, for Excel).
 - At the bottom of the log settings, an **estimate of the log size**: rows a day, maximum size with the chosen retention, or MB per year when everything is kept, and days until the alert. It updates live with every change, before you save.

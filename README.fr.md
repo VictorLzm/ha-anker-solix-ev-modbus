@@ -27,9 +27,9 @@ La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbu
 
 ## Ce que vous obtenez
 - Capteurs : statut, puissance, intensité, tension, énergie et durée de session, énergie totale chargée (à ajouter au tableau de bord Énergie, comme appareil), puissance max configurée, puissance max atteinte pendant la session, température, échange borne-voiture (signal pilote), taille du journal.
-- Contrôle : curseur **Intensité max de charge** en A, l'unité de la borne (de 6 A jusqu'à la limite choisie), lié au champ **Puissance max de charge (équivalent)** en kW : modifier l'un fait bouger l'autre (les kW sont arrondis vers le bas à l'ampère entier). Interrupteur **Recharge** (démarrer / arrêter).
+- Contrôle : curseur **Intensité max de charge** en A, l'unité de la borne (de 6 A jusqu'à la limite choisie), lié au champ **Puissance max de charge (équivalent)** en kW : modifier l'un fait bouger l'autre (les kW sont arrondis vers le bas à l'ampère entier). Interrupteur **Recharge** (démarrer / arrêter) ; il reste allumé quand la voiture met la charge en pause.
 - **Intensité maximale choisie par l'utilisateur** à l'installation (et dans les options), avec un **avertissement de sécurité à accepter** : l'intensité doit être adaptée à l'installation électrique (câble, disjoncteur, différentiel, abonnement) et l'utilisateur en est seul responsable. Augmenter la limite redemande l'acceptation ; la baisser, non. Chaque acceptation (date, version des conditions, limite choisie, limite déclarée dans l'app Anker) est conservée dans un historique, dans la configuration de Home Assistant.
-- La borne n'est jamais laissée au-dessus de cette limite, même quand elle se remet seule à pleine puissance après une perte de communication.
+- La borne n'est jamais laissée au-dessus de cette limite, même quand elle se remet seule à pleine puissance après une perte de communication. Une valeur plus basse réglée au curseur n'est pas retenue après une telle perte : pour un plafond durable, baissez la limite dans les options.
 - Le capteur « puissance max configurée » est indicatif : consigne × 230 V × phases (monophasé : 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW).
 - Événement `anker_solix_ev_session` (`type: session_start | session_end`) pour vos automatisations.
 
@@ -37,7 +37,7 @@ La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbu
 Réglé à l'installation, puis dans **Configurer > Journal**. Pour l'ouvrir : bouton **Lien de téléchargement du journal** de l'appareil, qui affiche une notification (cloche 🔔 en bas à gauche) avec un lien de téléchargement (CSV) valable une heure.
 
 - Données au choix, écrites dans `config/anker_solix_ev/<numéro de série>.csv` (séparateur `;`).
-- Toutes les X minutes / heures / jours, et/ou à heures fixes (`08:00, 13:00, 20:00`), et/ou au début et à la fin de chaque charge.
+- Toutes les X minutes / heures / jours, et/ou à heures fixes (`08:00, 13:00, 20:00`), et/ou au début et à la fin de chaque charge. Le compte « toutes les X » repart de zéro quand Home Assistant redémarre : pour une ligne par jour ou moins, utilisez les heures fixes.
 - Conservation X jours / semaines / années, ou `0` = depuis la création.
 - Langue du journal : anglais, français ou espagnol (en-têtes, événements, statuts ; virgule décimale en français et en espagnol, pour Excel).
 - En bas des réglages du journal, une **estimation de la taille** : lignes par jour, taille maximale avec la conservation choisie, ou Mo par an quand tout est gardé, et jours avant l'alerte. Elle se met à jour en direct à chaque changement, avant d'enregistrer.

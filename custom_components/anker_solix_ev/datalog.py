@@ -43,12 +43,12 @@ def write_row(path: Path, header: list[str], row: list) -> int:
     """Append a row; start a new file if the column set changed. Returns the file size."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        with path.open(encoding="utf-8", errors="replace") as f:  # re-saved in another encoding: set aside below
+        with path.open(encoding="utf-8-sig", errors="replace") as f:  # re-saved in another encoding: set aside below
             old = f.readline().rstrip("\r\n").split(";")
         if old != header:  # keep the old file rather than mixing columns
             path.rename(path.with_name(f"{path.stem}_{dt_util.now():%Y%m%d_%H%M%S}.csv"))
     new = not path.exists()
-    with path.open("a", newline="", encoding="utf-8") as f:
+    with path.open("a", newline="", encoding="utf-8-sig") as f:  # the mark, on new files only: Excel needs it for accents
         w = csv.writer(f, delimiter=";")
         if new:
             w.writerow(header)

@@ -46,7 +46,7 @@
             "data_description": {
               "log_times": "Heures fixes, séparées par des virgules. Exemple : 08:00, 13:00, 20:00. Laisser vide pour aucune.",
               "log_on_session": "Ajoute une ligne quand une charge commence et quand elle se termine.",
-              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé."
+              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé. Le compte repart de zéro quand Home Assistant redémarre ou que ces options changent : pour une ligne par jour ou moins, utilisez les heures fixes."
             }
           },
           "keep": {
@@ -177,7 +177,7 @@
             "data_description": {
               "log_times": "Heures fixes, séparées par des virgules. Exemple : 08:00, 13:00, 20:00. Laisser vide pour aucune.",
               "log_on_session": "Ajoute une ligne quand une charge commence et quand elle se termine.",
-              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé."
+              "log_every": "Temps entre deux lignes, en jours, heures et minutes. Exemple : 0 j 4 h 0 min = une ligne toutes les 4 heures. Tout à 0 = désactivé. Le compte repart de zéro quand Home Assistant redémarre ou que ces options changent : pour une ligne par jour ou moins, utilisez les heures fixes."
             }
           },
           "keep": {

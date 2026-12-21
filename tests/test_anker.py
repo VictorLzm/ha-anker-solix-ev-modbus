@@ -62,11 +62,12 @@ def test_write_rotate_and_prune():
         write_row(p, ["timestamp", "event", "power"], [old, "scheduled", 1])
         write_row(p, ["timestamp", "event", "power"], [new, "scheduled", 2])
         prune(p, now - timedelta(days=5))
-        lines = p.read_text().splitlines()
+        assert p.read_bytes().count(b"\xef\xbb\xbf") == 1  # Excel's UTF-8 mark: once, at the start, kept by prune
+        lines = p.read_text(encoding="utf-8-sig").splitlines()
         assert lines == ["timestamp;event;power", f"{new};scheduled;2"]
         write_row(p, ["timestamp", "event", "status"], [new, "scheduled", "idle"])  # columns changed
         assert len(list(Path(tmp).glob("x_*.csv"))) == 1
-        assert p.read_text().splitlines()[0] == "timestamp;event;status"
+        assert p.read_text(encoding="utf-8-sig").splitlines()[0] == "timestamp;event;status"
 
 
 def test_estimate():
@@ -124,7 +125,7 @@ def test_prune_keeps_unreadable_lines():
         prune(p, datetime(2026, 1, 1, tzinfo=timezone.utc))
         assert p.read_bytes() == kept  # only the old row goes, the other bytes are untouched
         write_row(p, ["Date", "Événement"], ["2099-01-01T00:00:00+00:00", "new"])  # damaged header: file set aside
-        assert p.read_text(encoding="utf-8").splitlines() == ["Date;Événement", "2099-01-01T00:00:00+00:00;new"]
+        assert p.read_text(encoding="utf-8-sig").splitlines() == ["Date;Événement", "2099-01-01T00:00:00+00:00;new"]
         assert [f.read_bytes() for f in Path(tmp).glob("x_*.csv")] == [kept]
 
 
@@ -344,6 +345,17 @@ def test_log_button_works_offline():
     button = OpenLog.__new__(OpenLog)
     button.coordinator = SimpleNamespace(last_update_success=False)
     assert button.available
+
+
+def test_switch_on_while_car_pauses():
+    """A pause by the car is still a session: the switch must stay on, so that pressing it stops the charge."""
+    from anker_solix_ev.switch import Charging
+    switch = Charging.__new__(Charging)
+    states = {}
+    for status in STATUS.values():
+        switch.coordinator = SimpleNamespace(data={"status": status})
+        states[status] = switch.is_on
+    assert {s for s, on in states.items() if on} == {"charging", "vehicle_paused"}
 
 
 def test_energy_total():

@@ -46,7 +46,7 @@
             "data_description": {
               "log_times": "Fixed times, comma-separated. Example: 08:00, 13:00, 20:00. Leave empty for none.",
               "log_on_session": "Adds a line when a charge starts and when it ends.",
-              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off."
+              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off. The count starts again when Home Assistant restarts or these options change: for one line a day or less, use fixed times."
             }
           },
           "keep": {
@@ -177,7 +177,7 @@
             "data_description": {
               "log_times": "Fixed times, comma-separated. Example: 08:00, 13:00, 20:00. Leave empty for none.",
               "log_on_session": "Adds a line when a charge starts and when it ends.",
-              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off."
+              "log_every": "Time between two lines, in days, hours and minutes. Example: 0 d 4 h 0 min = one line every 4 hours. All 0 = off. The count starts again when Home Assistant restarts or these options change: for one line a day or less, use fixed times."
             }
           },
           "keep": {
