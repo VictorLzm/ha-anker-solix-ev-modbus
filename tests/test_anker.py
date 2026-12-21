@@ -266,6 +266,50 @@ def test_energy_total():
     assert round(sensor._total, 3) == 4.4, sensor._total
 
 
+def test_new_address_reloads_once():
+    """Adding a known charger again saves its new IP and port, and reloads the entry exactly once."""
+    import asyncio
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.data_entry_flow import AbortFlow
+    from anker_solix_ev import config_flow as cf
+
+    async def fake_probe(host, port):
+        return {"serial": "A5191TEST000001"}
+
+    real, cf._probe = cf._probe, fake_probe
+    new = {"host": "192.0.2.2", "port": 1502}
+    try:
+        for state, listeners in ((ConfigEntryState.LOADED, ["listener"]), (ConfigEntryState.SETUP_RETRY, [])):
+            saved, reloads = [], []
+            entry = SimpleNamespace(entry_id="e1", data={"host": "192.0.2.1", "port": 502}, state=state,
+                                    source="user", update_listeners=listeners)
+
+            def update(e, data):
+                saved.append(data)
+                reloads.extend(e.update_listeners)  # as HA does: each listener reloads the entry
+                return True
+
+            flow = cf.AnkerConfigFlow()
+            flow.handler, flow.context = cf.DOMAIN, {"source": "user", "unique_id": "A5191TEST000001"}
+            flow.hass = SimpleNamespace(config_entries=SimpleNamespace(
+                async_entry_for_domain_unique_id=lambda *a: entry, async_update_entry=update,
+                async_schedule_reload=reloads.append))
+
+            async def set_id(serial):
+                return entry
+
+            flow.async_set_unique_id = set_id
+            try:
+                asyncio.run(flow.async_step_user(new))
+            except AbortFlow as err:
+                assert err.reason == "already_configured"
+            else:
+                raise AssertionError("not aborted")
+            assert saved == [new] and len(reloads) == 1, (state, saved, reloads)
+    finally:
+        cf._probe = real
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -57,8 +57,10 @@ class AnkerConfigFlow(ConfigFlow, domain=DOMAIN):
                 if not info["serial"]:
                     errors["base"] = "not_anker"
                 else:
-                    await self.async_set_unique_id(info["serial"])
-                    self._abort_if_unique_id_configured(updates={CONF_HOST: user_input[CONF_HOST]})
+                    entry = await self.async_set_unique_id(info["serial"])
+                    # A loaded entry already reloads through its update listener; one waiting for a retry has none.
+                    self._abort_if_unique_id_configured(
+                        updates=user_input, reload_on_update=not (entry and entry.update_listeners))
                     self._data, self._info = user_input, info
                     return await self.async_step_limit()
         schema = vol.Schema({
