@@ -29,6 +29,8 @@ Local integration for the **Anker SOLIX V1 Smart EV Charger (A5191)**. No YAML: 
 
 The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus:` hub that already points to it.
 
+**The charger's IP has changed?** Do not delete the integration: repeat step 3 with the new IP. Home Assistant recognizes the charger, saves the new address and keeps your settings. To avoid this, reserve a fixed IP for the charger in your router.
+
 ## Features
 - Sensors: status, power, current, voltage, session energy and duration, total energy charged (add it to the Energy dashboard, as a device), configured max power, peak power reached during the session, temperature, charger-car link (control pilot), log file size.
 - Controls: **Max charging current** slider in A, the charger's own unit (from 6 A up to your chosen limit), linked to a **Max charging power (equivalent)** field in kW: change either one and the other follows (kW is rounded down to whole amps). **Charging** switch (start / stop); it stays on while the car pauses the charge.

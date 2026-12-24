@@ -30,6 +30,8 @@ Intégration locale pour la borne **Anker SOLIX V1 Smart EV Charger (A5191)**. A
 
 La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbus:` YAML qui pointe déjà sur elle.
 
+**L'IP de la borne a changé ?** Ne supprimez pas l'intégration : refaites l'étape 3 avec la nouvelle IP. Home Assistant reconnaît la borne, enregistre la nouvelle adresse et garde vos réglages. Pour l'éviter, réservez une IP fixe à la borne dans votre box.
+
 ## Ce que vous obtenez
 - Capteurs : statut, puissance, intensité, tension, énergie et durée de session, énergie totale chargée (à ajouter au tableau de bord Énergie, comme appareil), puissance max configurée, puissance max atteinte pendant la session, température, échange borne-voiture (signal pilote), taille du journal.
 - Contrôle : curseur **Intensité max de charge** en A, l'unité de la borne (de 6 A jusqu'à la limite choisie), lié au champ **Puissance max de charge (équivalent)** en kW : modifier l'un fait bouger l'autre (les kW sont arrondis vers le bas à l'ampère entier). Interrupteur **Recharge** (démarrer / arrêter) ; il reste allumé quand la voiture met la charge en pause.

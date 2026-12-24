@@ -409,6 +409,7 @@ def test_new_address_reloads_once():
     from anker_solix_ev import config_flow as cf
 
     async def fake_probe(host, port):
+        assert host == "192.0.2.2"  # the space pasted with the IP is gone before the test and the save
         return {"serial": "A5191TEST000001"}
 
     real, cf._probe = cf._probe, fake_probe
@@ -435,7 +436,7 @@ def test_new_address_reloads_once():
 
             flow.async_set_unique_id = set_id
             try:
-                asyncio.run(flow.async_step_user(new))
+                asyncio.run(flow.async_step_user({**new, "host": " 192.0.2.2 "}))
             except AbortFlow as err:
                 assert err.reason == "already_configured"
             else:

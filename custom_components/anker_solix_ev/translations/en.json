@@ -124,7 +124,7 @@
       "app_above_limit": "The Anker app limit is above the limit above. Lower it in the app first, then enter the number it shows here."
     },
     "abort": {
-      "already_configured": "This charger is already set up."
+      "already_configured": "This charger is already set up. If its IP address or port has changed, the new address is saved: nothing else to do, your settings are kept."
     }
   },
   "options": {

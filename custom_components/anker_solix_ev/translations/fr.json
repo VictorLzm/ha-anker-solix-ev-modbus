@@ -124,7 +124,7 @@
       "app_above_limit": "La limite de l'app Anker dépasse la limite ci-dessus. Baissez-la d'abord dans l'app, puis reportez ici le chiffre affiché."
     },
     "abort": {
-      "already_configured": "Cette borne est déjà configurée."
+      "already_configured": "Cette borne est déjà configurée. Si son adresse IP ou son port a changé, la nouvelle adresse est enregistrée : rien d'autre à faire, vos réglages sont conservés."
     }
   },
   "options": {

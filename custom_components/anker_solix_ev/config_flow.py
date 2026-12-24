@@ -49,6 +49,7 @@ class AnkerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors = {}
         if user_input is not None:
+            user_input = {**user_input, CONF_HOST: user_input[CONF_HOST].strip()}  # pasted with a space
             try:
                 info = await _probe(user_input[CONF_HOST], user_input[CONF_PORT])
             except Exception:  # any failure here means "can't talk Modbus to that IP"
