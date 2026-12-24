@@ -86,6 +86,30 @@ def test_estimate():
     assert e["key"] == "estimate_forever_days" and 0 < int(e["days"]) < 730
 
 
+def test_repair_changes_only_the_log():
+    """The large-log Repair must never touch the user's current limit or the acceptance history."""
+    import asyncio
+    from anker_solix_ev.repairs import LogSizeFlow
+    kept = {"max_current": 16, "app_limit": 10, "disclaimer_history": [{"max_current": 16}]}
+    entry = SimpleNamespace(options={**DEFAULTS, **kept}, runtime_data=SimpleNamespace(log_size_kb=25 * 1024))
+    entries = SimpleNamespace(async_get_entry=lambda entry_id: entry,
+                              async_update_entry=lambda e, options: setattr(e, "options", options))
+    flow = LogSizeFlow("e1")
+    flow.hass, flow.handler, flow.context = SimpleNamespace(config_entries=entries), "anker_solix_ev", {}
+
+    before = dict(entry.options)
+    res = asyncio.run(flow.async_step_raise({"log_max_size_mb": 25}))  # not above the 25 MB log: refused
+    assert res["errors"] == {"log_max_size_mb": "too_small"} and entry.options == before
+    res = asyncio.run(flow.async_step_raise({"log_max_size_mb": 50.0}))
+    assert res["type"] == "create_entry" and entry.options == {**before, "log_max_size_mb": 50}
+    res = asyncio.run(flow.async_step_retention({"log_retention": 6.0, "log_retention_unit": "weeks"}))
+    assert res["type"] == "create_entry"
+    assert entry.options == {**before, "log_max_size_mb": 50, "log_retention": 6, "log_retention_unit": "weeks"}
+
+    entries.async_get_entry = lambda entry_id: None  # integration removed meanwhile
+    assert asyncio.run(flow.async_step_init())["reason"] == "entry_removed"
+
+
 def test_log_languages_complete():
     for lang in ("en", "fr", "es"):
         assert set(LOG_WORDS[lang]) >= {"scheduled", "session_start", "session_end", *STATUS.values()}
