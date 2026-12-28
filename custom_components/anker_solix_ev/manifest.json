@@ -1,10 +1,16 @@
 {
   "domain": "anker_solix_ev",
   "name": "Anker SOLIX EV Charger (Modbus)",
+  "categories": [
+    "energy.ev_charging"
+  ],
   "codeowners": [
     "@VictorLzm"
   ],
   "config_flow": true,
+  "connectivity": [
+    "modbus"
+  ],
   "dependencies": [
     "frontend",
     "http",

@@ -13,11 +13,16 @@ Local integration for the **Anker SOLIX V1 Smart EV Charger (A5191)**. No YAML: 
 ## Installation
 1. In the Anker app: charger > Settings > Integrations > turn on **Modbus TCP**, note the IP address.
    **Also set the current limit in the Anker app** to a value that suits your installation: if Home Assistant stops, the charger reverts to its own settings after 120 s, and that limit is the one that applies.
+<!-- ha-marketplace:exclude-start -->
 2. Install the integration:
-   - **HACS**: [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=VictorLzm&repository=ha-anker-solix-ev-modbus&category=integration)
+   - **Home Assistant 2026.11 or later**, with the built-in Marketplace: [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=VictorLzm&repository=ha-anker-solix-ev-modbus&category=integration)
+
+     or by hand: Settings > Marketplace > **Add from link** > paste `https://github.com/VictorLzm/ha-anker-solix-ev-modbus` > install. The Marketplace asks you to connect a GitHub account to add it, then to find its updates.
+   - **Older versions** (2025.9 to 2026.10), with HACS: [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=VictorLzm&repository=ha-anker-solix-ev-modbus&category=integration)
 
      or by hand: HACS > ⋮ > Custom repositories > add `https://github.com/VictorLzm/ha-anker-solix-ev-modbus`, type *Integration* > install, then restart Home Assistant.
    - **Manual**: copy `custom_components/anker_solix_ev` into `config/custom_components/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 3. [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=anker_solix_ev)
 
    or by hand: Settings > Devices & services > Add integration > **Anker SOLIX EV Charger** > enter the IP, then choose the maximum current and accept the warning, and finally choose what to log, when and for how long (the defaults are fine).
