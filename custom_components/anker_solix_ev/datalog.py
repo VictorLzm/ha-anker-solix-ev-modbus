@@ -180,6 +180,8 @@ class DataLogger:
 
     def _check_size(self, size: int) -> None:
         self.coord.log_size_kb = round(size / 1024, 1)
+        if self.coord.data:  # at startup the first read came before this: the sensor would show "unknown" until the next one
+            self.coord.data["log_size_kb"] = self.coord.log_size_kb
         limit_mb = self.opts[CONF_LOG_MAX_SIZE]
         issue_id = f"log_size_{self.entry.entry_id}"
         if limit_mb and size > limit_mb * 1024 * 1024:  # a Repair the user can fix in a few clicks

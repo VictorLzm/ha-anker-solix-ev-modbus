@@ -303,6 +303,33 @@ def test_disk_error_never_blocks_setup():
     assert len(calls) == 2
 
 
+def test_log_size_known_at_startup():
+    """The first read comes before the log is measured: the sensor must not start as 'unknown'."""
+    import asyncio
+    import anker_solix_ev.datalog as dl
+
+    async def executor(fn, *args):
+        return fn(*args)
+
+    async def start(folder):
+        coord = SimpleNamespace(opts={**DEFAULTS, "log_fields": []}, session_listeners=[], data={"log_size_kb": None})
+        hass = SimpleNamespace(config=SimpleNamespace(path=lambda *p: str(Path(folder, *p)), language="en"),
+                               async_add_executor_job=executor)
+        entry = SimpleNamespace(unique_id="x", entry_id="e", async_on_unload=lambda unsub: None)
+        logger = dl.DataLogger(hass, entry, coord)
+        write_row(logger.path, ["Date"], ["x" * 2048])
+        await logger.async_start()
+        return coord.data["log_size_kb"]
+
+    real = dl.async_track_time_interval, dl.ir.async_delete_issue
+    dl.async_track_time_interval = dl.ir.async_delete_issue = lambda *a: None
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            assert asyncio.run(start(tmp)) == 2.0
+    finally:
+        dl.async_track_time_interval, dl.ir.async_delete_issue = real
+
+
 def test_over_modbus():
     """The real client code against the fake charger: read, write, a refused write, start and stop."""
     import asyncio
