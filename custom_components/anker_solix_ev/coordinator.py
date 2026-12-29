@@ -110,9 +110,11 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
                 res = await self.client.write_register(address, value, device_id=DEVICE_ID)
             except Exception as err:
                 self.client.close()
-                raise ChargerError(f"write {address}={value} failed: {err}") from err
+                raise ChargerError(translation_domain=DOMAIN, translation_key="write_failed",
+                                   translation_placeholders={"error": str(err)}) from err
         if res.isError():
-            raise ChargerError(f"write {address}={value} refused: {res}")
+            raise ChargerError(translation_domain=DOMAIN, translation_key="write_refused",
+                               translation_placeholders={"error": f"{address}={value}: {res}"})
 
     async def async_close(self) -> None:
         self.client.close()

@@ -437,5 +437,13 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "The charger is not answering: the command may not have gone through. Check that it is powered and on the network, then try again. Detail: {error}"
+    },
+    "write_refused": {
+      "message": "The charger refused the command. Try again in a few seconds. Detail: {error}"
+    }
   }
 }

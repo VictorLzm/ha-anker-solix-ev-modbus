@@ -485,6 +485,28 @@ def test_diagnostics_redacted():
     assert out["data"] is None and out["last_update_success"] is False
 
 
+def test_write_errors_are_translated():
+    """A failed command shows a sentence in the user's language, not a raw Modbus error."""
+    import asyncio, json
+    from anker_solix_ev import coordinator as co
+
+    class Offline:
+        connected = False
+        async def connect(self): raise OSError("no route to host")
+        def close(self): pass
+
+    c = SimpleNamespace(_lock=asyncio.Lock(), client=Offline())
+    try:
+        asyncio.run(co.AnkerCoordinator.async_write(c, co.REG_MAX_CURRENT, 160))
+    except co.ChargerError as err:
+        assert err.translation_key == "write_failed" and "no route" in err.translation_placeholders["error"]
+    else:
+        raise AssertionError("no error raised")
+    for lang in ("en", "fr"):
+        texts = json.loads((Path(co.__file__).parent / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert all("{error}" in texts["exceptions"][k]["message"] for k in ("write_failed", "write_refused"))
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

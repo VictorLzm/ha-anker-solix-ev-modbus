@@ -437,5 +437,13 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "La borne ne répond pas : la commande n'est peut-être pas passée. Vérifiez qu'elle est allumée et sur le réseau, puis réessayez. Détail : {error}"
+    },
+    "write_refused": {
+      "message": "La borne a refusé la commande. Réessayez dans quelques secondes. Détail : {error}"
+    }
   }
 }
