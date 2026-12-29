@@ -293,6 +293,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "car_connected": {
+        "name": "Car connected"
+      }
+    },
     "sensor": {
       "status": {
         "name": "Status",

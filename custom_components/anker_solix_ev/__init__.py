@@ -10,7 +10,7 @@ from .const import DOMAIN
 from .coordinator import AnkerCoordinator
 from .datalog import DataLogger, LogView
 
-PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

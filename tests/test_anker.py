@@ -507,6 +507,19 @@ def test_write_errors_are_translated():
         assert all("{error}" in texts["exceptions"][k]["message"] for k in ("write_failed", "write_refused"))
 
 
+def test_car_connected():
+    """Every pilot signal gives plugged, unplugged, or unknown on a fault."""
+    from anker_solix_ev.binary_sensor import CarConnected
+    from anker_solix_ev.const import CP_SIGNAL
+    sensor = CarConnected.__new__(CarConnected)
+    got = {}
+    for signal in (*CP_SIGNAL.values(), None):
+        sensor.coordinator = SimpleNamespace(data={"cp_signal": signal})
+        got[signal] = sensor.is_on
+    assert [s for s, on in got.items() if on is False] == ["a_12v"]
+    assert [s for s, on in got.items() if on is None] == ["error", "e_0v", "f_minus_12v", None]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
