@@ -38,6 +38,7 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 - The charger is never left above that limit, even when it resets itself to full power after a loss of communication. A lower value set with the slider is not remembered after such a loss: for a lasting cap, lower the limit in the options.
 - The "configured max power" sensor is indicative: setpoint × 230 V × phases (single-phase: 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW).
 - `anker_solix_ev_session` event (`type: session_start | session_end`) for your automations.
+- **Download diagnostics** (device page, ⋮ menu): settings and the last reading in one file to attach to a bug report; the IP address and the serial number are hidden.
 
 ## Log
 Set at setup, then in **Configure > Log**. Open it with the device's **Log download link** button: a notification appears (bell 🔔, bottom left) with a download link (CSV) valid for one hour.

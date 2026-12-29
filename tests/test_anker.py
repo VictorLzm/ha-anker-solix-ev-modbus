@@ -470,6 +470,21 @@ def test_new_address_reloads_once():
         cf._probe = real
 
 
+def test_diagnostics_redacted():
+    """A diagnostics file is posted publicly in issues: no IP and no serial."""
+    import asyncio
+    from anker_solix_ev.diagnostics import async_get_config_entry_diagnostics
+    coord = SimpleNamespace(data=parse(INP, HOLD), last_update_success=True)
+    entry = SimpleNamespace(runtime_data=coord, as_dict=lambda: {
+        "data": {"host": "192.168.1.75", "port": 502}, "unique_id": "A5191TEST000001", "options": DEFAULTS})
+    out = asyncio.run(async_get_config_entry_diagnostics(None, entry))
+    assert "192.168.1.75" not in str(out) and "A5191TEST000001" not in str(out)
+    assert out["data"]["status"] == "idle" and out["entry"]["data"]["port"] == 502
+    del entry.runtime_data  # the charger has never answered since the start
+    out = asyncio.run(async_get_config_entry_diagnostics(None, entry))
+    assert out["data"] is None and out["last_update_success"] is False
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

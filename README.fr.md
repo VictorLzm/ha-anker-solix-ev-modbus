@@ -39,6 +39,7 @@ La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbu
 - La borne n'est jamais laissée au-dessus de cette limite, même quand elle se remet seule à pleine puissance après une perte de communication. Une valeur plus basse réglée au curseur n'est pas retenue après une telle perte : pour un plafond durable, baissez la limite dans les options.
 - Le capteur « puissance max configurée » est indicatif : consigne × 230 V × phases (monophasé : 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW).
 - Événement `anker_solix_ev_session` (`type: session_start | session_end`) pour vos automatisations.
+- **Télécharger les diagnostics** (page de l'appareil, menu ⋮) : réglages et dernière lecture dans un fichier à joindre à un signalement de bug ; l'adresse IP et le numéro de série sont masqués.
 
 ## Journal
 Réglé à l'installation, puis dans **Configurer > Journal**. Pour l'ouvrir : bouton **Lien de téléchargement du journal** de l'appareil, qui affiche une notification (cloche 🔔 en bas à gauche) avec un lien de téléchargement (CSV) valable une heure.
