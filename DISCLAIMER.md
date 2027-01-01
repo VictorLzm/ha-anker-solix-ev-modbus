@@ -1,6 +1,6 @@
 # Conditions d'utilisation et avertissement / Terms of use and disclaimer
 
-Version des conditions / Terms version: **2026-12-06c**
+Version des conditions / Terms version: **2027-01-01**
 
 *English version below. Les deux versions ont la même valeur ; pour les utilisateurs résidant en France, la version française prévaut. / Both versions are equally valid; for users residing in France, the French version prevails.*
 
@@ -66,7 +66,7 @@ En particulier, si la borne ne reçoit plus de requête Modbus pendant le délai
 L'utilisation d'un logiciel tiers et l'activation de Modbus TCP peuvent avoir des conséquences sur la garantie ou le support du fabricant. Il vous appartient de vous renseigner auprès de celui-ci avant toute utilisation.
 
 ### 10. Données personnelles
-L'intégration fonctionne uniquement sur votre réseau local. Elle n'envoie **aucune donnée** aux auteurs ni à un tiers. Les auteurs ne réalisent aucun traitement de vos données personnelles. Les journaux sont stockés exclusivement sur votre serveur Home Assistant, sous votre seule responsabilité.
+L'intégration fonctionne uniquement sur votre réseau local. Elle n'envoie **aucune donnée** aux auteurs ni à un tiers. Exception : si vous choisissez des appareils à prévenir, les notifications passent par l'application Home Assistant et peuvent transiter par internet et par les serveurs de notification de Google ou d'Apple. Cette fonction est désactivée par défaut. Les auteurs ne réalisent aucun traitement de vos données personnelles. Les journaux sont stockés exclusivement sur votre serveur Home Assistant, sous votre seule responsabilité.
 
 ### 11. Versions modifiées
 Toute version modifiée, adaptée ou redistribuée par un tiers relève de la seule responsabilité de ce tiers.
@@ -136,7 +136,7 @@ In particular, if the charger receives no Modbus request for the configured time
 Using third-party software and enabling Modbus TCP may affect the manufacturer's warranty or support. It is your responsibility to check with the manufacturer before use.
 
 ### 10. Personal data
-The integration works only on your local network. It sends **no data** to the authors or any third party. The authors do not process any of your personal data. Logs are stored only on your Home Assistant server, under your sole responsibility.
+The integration works only on your local network. It sends **no data** to the authors or any third party. Exception: if you choose devices to alert, notifications go through the Home Assistant app and may travel over the internet and through the notification servers of Google or Apple. This feature is off by default. The authors do not process any of your personal data. Logs are stored only on your Home Assistant server, under your sole responsibility.
 
 ### 11. Modified versions
 Any version modified, adapted or redistributed by a third party is the sole responsibility of that third party.

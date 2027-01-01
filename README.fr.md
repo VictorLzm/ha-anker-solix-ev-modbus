@@ -68,7 +68,7 @@ Pour essayer l'intégration sans vraie borne : `python tests/fake_charger.py`, p
 Projet libre, gratuit, bénévole et non commercial, sans lien avec Anker Innovations ni approbation de sa part ; « Anker » et « SOLIX » sont des marques de leurs titulaires. Logiciel fourni « en l'état », sans garantie ; dans les limites permises par la loi, les auteurs ne sont pas responsables des dommages liés à son utilisation. Le réglage de puissance relève de la seule responsabilité de l'utilisateur et ne remplace pas les protections électriques. Non destiné aux bornes ouvertes au public ni à un usage professionnel. Conditions complètes (FR / EN) : [DISCLAIMER.md](DISCLAIMER.md).
 
 <details>
-<summary>Conditions d'utilisation complètes (version 2026-12-06c)</summary>
+<summary>Conditions d'utilisation complètes (version 2027-01-01)</summary>
 
 *Copie de [DISCLAIMER.md](DISCLAIMER.md), qui fait foi.*
 
@@ -130,7 +130,7 @@ En particulier, si la borne ne reçoit plus de requête Modbus pendant le délai
 L'utilisation d'un logiciel tiers et l'activation de Modbus TCP peuvent avoir des conséquences sur la garantie ou le support du fabricant. Il vous appartient de vous renseigner auprès de celui-ci avant toute utilisation.
 
 #### 10. Données personnelles
-L'intégration fonctionne uniquement sur votre réseau local. Elle n'envoie **aucune donnée** aux auteurs ni à un tiers. Les auteurs ne réalisent aucun traitement de vos données personnelles. Les journaux sont stockés exclusivement sur votre serveur Home Assistant, sous votre seule responsabilité.
+L'intégration fonctionne uniquement sur votre réseau local. Elle n'envoie **aucune donnée** aux auteurs ni à un tiers. Exception : si vous choisissez des appareils à prévenir, les notifications passent par l'application Home Assistant et peuvent transiter par internet et par les serveurs de notification de Google ou d'Apple. Cette fonction est désactivée par défaut. Les auteurs ne réalisent aucun traitement de vos données personnelles. Les journaux sont stockés exclusivement sur votre serveur Home Assistant, sous votre seule responsabilité.
 
 #### 11. Versions modifiées
 Toute version modifiée, adaptée ou redistribuée par un tiers relève de la seule responsabilité de ce tiers.

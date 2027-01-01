@@ -32,7 +32,7 @@ ACCEPTED_AT = "disclaimer_accepted_at"
 TERMS = "disclaimer_version"
 HISTORY = "disclaimer_history"  # every acceptance, never pruned
 APP_HISTORY = "app_limit_history"  # every app limit the user declared, never pruned
-TERMS_VERSION = "2026-12-06c"  # keep equal to the version in DISCLAIMER.md
+TERMS_VERSION = "2027-01-01"  # keep equal to the version in DISCLAIMER.md
 
 
 async def _probe(host: str, port: int) -> dict:

@@ -67,7 +67,7 @@ To try the integration without a real charger: `python tests/fake_charger.py`, t
 Free, volunteer, non-commercial open-source project, not affiliated with or endorsed by Anker Innovations; "Anker" and "SOLIX" are trademarks of their owners. Software provided "as is", without warranty; to the extent permitted by law, the authors are not liable for damage arising from its use. The power setting is the user's sole responsibility and does not replace electrical protection devices. Not intended for public charging points or professional use. Full terms (EN / FR): [DISCLAIMER.md](DISCLAIMER.md).
 
 <details>
-<summary>Full terms of use (version 2026-12-06c)</summary>
+<summary>Full terms of use (version 2027-01-01)</summary>
 
 *Copy of [DISCLAIMER.md](DISCLAIMER.md), which is the reference text.*
 
@@ -129,7 +129,7 @@ In particular, if the charger receives no Modbus request for the configured time
 Using third-party software and enabling Modbus TCP may affect the manufacturer's warranty or support. It is your responsibility to check with the manufacturer before use.
 
 #### 10. Personal data
-The integration works only on your local network. It sends **no data** to the authors or any third party. The authors do not process any of your personal data. Logs are stored only on your Home Assistant server, under your sole responsibility.
+The integration works only on your local network. It sends **no data** to the authors or any third party. Exception: if you choose devices to alert, notifications go through the Home Assistant app and may travel over the internet and through the notification servers of Google or Apple. This feature is off by default. The authors do not process any of your personal data. Logs are stored only on your Home Assistant server, under your sole responsibility.
 
 #### 11. Modified versions
 Any version modified, adapted or redistributed by a third party is the sole responsibility of that third party.
