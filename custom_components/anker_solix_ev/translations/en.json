@@ -444,6 +444,9 @@
     }
   },
   "exceptions": {
+    "wrong_charger": {
+      "message": "Another charger answers at this IP address: nothing was changed on it. If your charger's IP has changed, add the integration again with the new IP: your settings are kept. If you have replaced your charger, delete this one from the integration, then add the new charger."
+    },
     "write_failed": {
       "message": "The charger is not answering: the command may not have gone through. Check that it is powered and on the network, then try again. Detail: {error}"
     },

@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
-from .coordinator import AnkerCoordinator
+from .coordinator import AnkerCoordinator, notify_wrong_charger
 from .datalog import DataLogger, LogView
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
@@ -39,6 +39,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ir.async_delete_issue(hass, DOMAIN, f"log_size_{entry.entry_id}")  # no orphan repair left behind
+    await notify_wrong_charger(hass, entry, False)
 
 
 async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:

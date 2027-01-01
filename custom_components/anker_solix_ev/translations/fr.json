@@ -444,6 +444,9 @@
     }
   },
   "exceptions": {
+    "wrong_charger": {
+      "message": "Une autre borne répond à cette adresse IP : rien n'y a été modifié. Si l'IP de votre borne a changé, ajoutez de nouveau l'intégration avec la nouvelle IP : vos réglages sont conservés. Si vous avez remplacé votre borne, supprimez l'ancienne de l'intégration, puis ajoutez la nouvelle."
+    },
     "write_failed": {
       "message": "La borne ne répond pas : la commande n'est peut-être pas passée. Vérifiez qu'elle est allumée et sur le réseau, puis réessayez. Détail : {error}"
     },

@@ -170,16 +170,17 @@ def test_limit_written_back():
     writes = []
 
     async def fake_read(_client):
-        return {"current_setpoint": 32, "phases": 1, "status_code": 0, "power": 0}
+        return {"serial": "S1", "current_setpoint": 32, "phases": 1, "status_code": 0, "power": 0}
 
     async def fake_read_ok(_client):
-        return {"current_setpoint": 16, "phases": 1, "status_code": 0, "power": 0}
+        return {"serial": "S1", "current_setpoint": 16, "phases": 1, "status_code": 0, "power": 0}
 
     async def fake_write(address, value):
         writes.append((address, value))
 
     c = SimpleNamespace(_lock=asyncio.Lock(), client=None, opts={"max_current": 16}, async_write=fake_write,
-                        _track_session=lambda d: None, log_size_kb=None, _writeback_failed=False)
+                        _track_session=lambda d: None, log_size_kb=None, _writeback_failed=False,
+                        hass=SimpleNamespace(data={}), config_entry=SimpleNamespace(unique_id="S1", entry_id="e1"))
     real, co.read_all = co.read_all, fake_read
     try:
         data = asyncio.run(co.AnkerCoordinator._async_update_data(c))
@@ -212,6 +213,63 @@ def test_limit_written_back():
         co._LOGGER.removeHandler(handler)
     assert data["current_setpoint"] == 32 and data["power"] == 0
     assert c._writeback_failed  # the next failures log at debug level only
+
+
+def test_other_charger_is_never_written_to():
+    """Two chargers, and the router swaps their IPs: the other one must not get this entry's limit."""
+    import asyncio, json
+    from anker_solix_ev import coordinator as co
+    writes, closed, notes = [], [], []
+
+    async def other_charger(_client):
+        return {"serial": "S2", "current_setpoint": 32, "phases": 1, "status_code": 0, "power": 0}
+
+    async def fake_write(address, value):
+        writes.append((address, value))
+
+    c = SimpleNamespace(_lock=asyncio.Lock(), client=SimpleNamespace(close=lambda: closed.append(True)),
+                        opts={"max_current": 16}, async_write=fake_write,
+                        hass=SimpleNamespace(data={}, config=SimpleNamespace(language="en")),
+                        config_entry=SimpleNamespace(unique_id="S1", entry_id="e1", title="Anker", data={"host": "192.0.2.1"}))
+
+    async def texts(*_args):
+        return {"component.anker_solix_ev.exceptions.wrong_charger.message": "another charger"}
+
+    real = co.read_all, co.async_get_translations, co.persistent_notification
+    co.read_all, co.async_get_translations = other_charger, texts
+    co.persistent_notification = SimpleNamespace(
+        async_create=lambda hass, message, title, notification_id: notes.append(message),
+        async_dismiss=lambda hass, notification_id: notes.append("dismissed"))
+    try:
+        for _ in range(2):
+            try:
+                asyncio.run(co.AnkerCoordinator._async_update_data(c))
+            except co.UpdateFailed as err:
+                assert err.translation_key == "wrong_charger"
+            else:
+                raise AssertionError("another charger was accepted")
+        assert notes == ["another charger"]  # once, not at every reading
+        for _ in range(2):  # the right charger is back (or the entry is removed)
+            asyncio.run(co.notify_wrong_charger(c.hass, c.config_entry, False))
+        assert notes == ["another charger", "dismissed"]
+
+        async def blank_serial(_client):
+            return {**await other_charger(_client), "serial": ""}
+
+        co.read_all = blank_serial  # a charger that is still starting: unreachable, but no false alarm
+        try:
+            asyncio.run(co.AnkerCoordinator._async_update_data(c))
+        except co.UpdateFailed as err:
+            assert err.translation_key is None
+        else:
+            raise AssertionError("a reading without a serial number was accepted")
+        assert notes == ["another charger", "dismissed"]
+    finally:
+        co.read_all, co.async_get_translations, co.persistent_notification = real
+    assert writes == [] and closed == [True] * 3  # its Modbus slot is freed too
+    for lang in ("en", "fr"):
+        texts = json.loads((Path(co.__file__).parent / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert texts["exceptions"]["wrong_charger"]["message"]
 
 
 def test_no_log_row_when_offline():

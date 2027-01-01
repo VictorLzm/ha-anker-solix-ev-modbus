@@ -8,10 +8,12 @@ import logging
 
 from pymodbus.client import AsyncModbusTcpClient
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -38,6 +40,23 @@ async def read_all(client: AsyncModbusTcpClient) -> dict:
     return parse(inp.registers, hold.registers)
 
 
+async def notify_wrong_charger(hass: HomeAssistant, entry: ConfigEntry, wrong: bool) -> None:
+    """Notify once when another charger answers; take the notification away when that is over."""
+    notified = hass.data.setdefault(f"{DOMAIN}_wrong_charger", set())  # outlives the coordinator: each setup retry makes a new one
+    if wrong == (entry.entry_id in notified):
+        return
+    notification_id = f"{DOMAIN}_{entry.entry_id}_wrong_charger"
+    if wrong:
+        notified.add(entry.entry_id)
+        texts = await async_get_translations(hass, hass.config.language, "exceptions", {DOMAIN})
+        persistent_notification.async_create(
+            hass, texts[f"component.{DOMAIN}.exceptions.wrong_charger.message"],
+            title=f"{entry.title} ({entry.data[CONF_HOST]})", notification_id=notification_id)
+    else:
+        notified.discard(entry.entry_id)
+        persistent_notification.async_dismiss(hass, notification_id)
+
+
 class AnkerCoordinator(DataUpdateCoordinator[dict]):
     """Owns the only Modbus connection: the charger accepts just two clients."""
 
@@ -62,9 +81,18 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         try:
             async with self._lock:
                 data = await read_all(self.client)
+            if not data["serial"]:  # e.g. the charger is still starting: a bad reading, not another charger
+                raise ChargerError("no serial number in the answer")
         except Exception as err:  # pymodbus raises many types; any of them means "offline"
             self.client.close()
             raise UpdateFailed(f"Anker charger unreachable: {err}") from err
+        # Before any write: with two chargers, the router may give this IP to the other one, which has its own limit.
+        wrong = data["serial"] != self.config_entry.unique_id
+        if wrong:
+            self.client.close()
+        await notify_wrong_charger(self.hass, self.config_entry, wrong)
+        if wrong:
+            raise UpdateFailed(translation_domain=DOMAIN, translation_key="wrong_charger")
         cap = self.opts[CONF_MAX_CURRENT]
         # The charger falls back to 32 A after a Modbus timeout: put the user's limit back.
         if data["current_setpoint"] > cap:
