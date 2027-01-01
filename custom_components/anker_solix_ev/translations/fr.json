@@ -56,7 +56,7 @@
               "log_retention_unit": "Unité"
             },
             "data_description": {
-              "log_retention": "Combien de temps garder les lignes de logs, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création."
+              "log_retention": "Combien de temps garder les lignes de logs, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création. Après un changement de données ou de langue, l'ancien fichier est mis de côté et n'est jamais effacé : supprimez-le à la main dans config/anker_solix_ev."
             }
           },
           "alert": {
@@ -113,6 +113,18 @@
             "description": "Avec ces réglages, le journal grossit de ≈ {year} Mo par an, sans fin : il ajoute ≈ {rows} lignes par jour (si vous chargez une fois par jour) et n'efface rien.   🔔 Il atteindra le seuil d'alerte ({limit} Mo) dans ≈ {years} ans."
           }
         }
+      },
+      "notifications": {
+        "title": "Notifications sur le téléphone",
+        "description": "Choisissez les téléphones et tablettes à prévenir, et pour quelles alertes. **Aucun appareil choisi = aucune notification.**\n\nUn appareil manque dans la liste ? Installez-y l'application Home Assistant, autorisez les notifications, puis revenez ici. Cette liste demande Home Assistant 2026.5 ou plus récent.\n\n🔒 Les messages peuvent passer par internet et par les serveurs de notification de Google ou d'Apple.",
+        "data": {
+          "notify_devices": "Appareils à prévenir",
+          "notify_events": "Alertes à envoyer",
+          "notify_details": "Autoriser les notifications à contenir le nom, l'emplacement et l'adresse IP de la borne"
+        },
+        "data_description": {
+          "notify_details": "Décoché : le message dit seulement « Borne de recharge ». L'énergie chargée est toujours indiquée en fin de charge."
+        }
       }
     },
     "error": {
@@ -135,6 +147,7 @@
         "menu_options": {
           "limit": "Intensité maximale (sécurité)",
           "logging": "Journal : quoi, quand, combien de temps",
+          "notifications": "Notifications sur le téléphone",
           "advanced": "Avancé"
         }
       },
@@ -187,7 +200,7 @@
               "log_retention_unit": "Unité"
             },
             "data_description": {
-              "log_retention": "Combien de temps garder les lignes de logs, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création."
+              "log_retention": "Combien de temps garder les lignes de logs, dans l'unité choisie juste en dessous (jours, semaines ou années). Exemple : 1 + années = un an. 0 = tout garder depuis la création. Après un changement de données ou de langue, l'ancien fichier est mis de côté et n'est jamais effacé : supprimez-le à la main dans config/anker_solix_ev."
             }
           },
           "alert": {
@@ -245,6 +258,18 @@
           }
         }
       },
+      "notifications": {
+        "title": "Notifications sur le téléphone",
+        "description": "Choisissez les téléphones et tablettes à prévenir, et pour quelles alertes. **Aucun appareil choisi = aucune notification.**\n\nUn appareil manque dans la liste ? Installez-y l'application Home Assistant, autorisez les notifications, puis revenez ici. Cette liste demande Home Assistant 2026.5 ou plus récent.\n\n🔒 Les messages peuvent passer par internet et par les serveurs de notification de Google ou d'Apple.",
+        "data": {
+          "notify_devices": "Appareils à prévenir",
+          "notify_events": "Alertes à envoyer",
+          "notify_details": "Autoriser les notifications à contenir le nom, l'emplacement et l'adresse IP de la borne"
+        },
+        "data_description": {
+          "notify_details": "Décoché : le message dit seulement « Borne de recharge ». L'énergie chargée est toujours indiquée en fin de charge."
+        }
+      },
       "advanced": {
         "title": "Avancé",
         "data": {
@@ -282,6 +307,13 @@
         "session_energy": "Énergie de la session",
         "session_duration": "Durée de la session",
         "temperature": "Température relais"
+      }
+    },
+    "notify_events": {
+      "options": {
+        "session_end": "Charge terminée, avec l'énergie chargée",
+        "error": "Borne en erreur",
+        "wrong_charger": "Une autre borne répond à l'adresse IP de la vôtre"
       }
     },
     "retention_unit": {
@@ -444,6 +476,21 @@
     }
   },
   "exceptions": {
+    "log_failed": {
+      "message": "Le journal de la borne n'a pas pu être écrit : des lignes peuvent manquer. Vérifiez l'espace disque de Home Assistant. La charge n'est pas touchée. Détail : {error}"
+    },
+    "push_title": {
+      "message": "Borne de recharge"
+    },
+    "push_session_end": {
+      "message": "Charge terminée : {energy} kWh."
+    },
+    "push_error": {
+      "message": "La borne signale une erreur. Regardez son voyant ou l'application Anker."
+    },
+    "push_wrong_charger": {
+      "message": "Une autre borne répond à l'adresse de la vôtre. Ouvrez Home Assistant pour savoir quoi faire."
+    },
     "wrong_charger": {
       "message": "Une autre borne répond à cette adresse IP : rien n'y a été modifié. Si l'IP de votre borne a changé, ajoutez de nouveau l'intégration avec la nouvelle IP : vos réglages sont conservés. Si vous avez remplacé votre borne, supprimez l'ancienne de l'intégration, puis ajoutez la nouvelle."
     },

@@ -31,5 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - run: pip install homeassistant pymodbus
+      - run: pip install homeassistant
+      # the pymodbus version Home Assistant imposes on its users, not the latest one
+      - run: pip install pymodbus -c "$(python -c 'import homeassistant; print(homeassistant.__path__[0])')/package_constraints.txt"
       - run: python tests/test_anker.py

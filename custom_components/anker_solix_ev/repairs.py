@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers import selector as sel
 
 from .const import (
@@ -25,6 +26,8 @@ class LogSizeFlow(RepairsFlow):
 
     def _state(self) -> tuple:
         entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        if entry is None:  # integration removed meanwhile
+            raise AbortFlow("entry_removed")
         opts = {**DEFAULTS, **entry.options}
         coord = getattr(entry, "runtime_data", None)  # absent while the entry is not loaded
         size_mb = (coord.log_size_kb or 0) / 1024 if coord else 0
@@ -36,8 +39,6 @@ class LogSizeFlow(RepairsFlow):
         return self.async_create_entry(data={})
 
     async def async_step_init(self, user_input=None):
-        if self.hass.config_entries.async_get_entry(self.entry_id) is None:  # integration removed
-            return self.async_abort(reason="entry_removed")
         _, opts, size_mb = self._state()
         # Fresh link for whoever opens the Repair, valid 1 h. HTML here, not in translations (hassfest);
         # target: else the HA frontend opens the link in-app instead of downloading.

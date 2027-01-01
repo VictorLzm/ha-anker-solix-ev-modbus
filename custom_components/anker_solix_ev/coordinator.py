@@ -21,6 +21,7 @@ from .const import (
     HOLD_COUNT, HOLD_START, INPUT_COUNT, INPUT_START, REG_MAX_CURRENT, SESSION_CODES,
     max_power, parse,
 )
+from .push import push
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,21 +41,22 @@ async def read_all(client: AsyncModbusTcpClient) -> dict:
     return parse(inp.registers, hold.registers)
 
 
-async def notify_wrong_charger(hass: HomeAssistant, entry: ConfigEntry, wrong: bool) -> None:
-    """Notify once when another charger answers; take the notification away when that is over."""
-    notified = hass.data.setdefault(f"{DOMAIN}_wrong_charger", set())  # outlives the coordinator: each setup retry makes a new one
-    if wrong == (entry.entry_id in notified):
-        return
-    notification_id = f"{DOMAIN}_{entry.entry_id}_wrong_charger"
-    if wrong:
-        notified.add(entry.entry_id)
+async def notify_once(hass: HomeAssistant, entry: ConfigEntry, problem: str, active: bool, **placeholders: str) -> bool:
+    """Notify once when a problem starts, take it away when it is over. True only when it starts."""
+    notified = hass.data.setdefault(f"{DOMAIN}_notified", set())  # outlives the coordinator: each setup retry makes a new one
+    key = f"{DOMAIN}_{entry.entry_id}_{problem}"
+    if active == (key in notified):
+        return False
+    if active:
+        notified.add(key)
         texts = await async_get_translations(hass, hass.config.language, "exceptions", {DOMAIN})
         persistent_notification.async_create(
-            hass, texts[f"component.{DOMAIN}.exceptions.wrong_charger.message"],
-            title=f"{entry.title} ({entry.data[CONF_HOST]})", notification_id=notification_id)
+            hass, texts[f"component.{DOMAIN}.exceptions.{problem}.message"].format(**placeholders),
+            title=f"{entry.title} ({entry.data[CONF_HOST]})", notification_id=key)
     else:
-        notified.discard(entry.entry_id)
-        persistent_notification.async_dismiss(hass, notification_id)
+        notified.discard(key)
+        persistent_notification.async_dismiss(hass, key)
+    return active
 
 
 class AnkerCoordinator(DataUpdateCoordinator[dict]):
@@ -72,6 +74,7 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         self._lock = asyncio.Lock()
         self.in_session: bool | None = None  # None until the first read
         self.peak_power = 0
+        self._session = {}  # the counters last read during the charge
         self._writeback_failed = False
         self.log_size_kb: float | None = None
         self.log_path = None  # set by DataLogger
@@ -90,7 +93,8 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
         wrong = data["serial"] != self.config_entry.unique_id
         if wrong:
             self.client.close()
-        await notify_wrong_charger(self.hass, self.config_entry, wrong)
+        if await notify_once(self.hass, self.config_entry, "wrong_charger", wrong):
+            await push(self.hass, self.config_entry, "wrong_charger")
         if wrong:
             raise UpdateFailed(translation_domain=DOMAIN, translation_key="wrong_charger")
         cap = self.opts[CONF_MAX_CURRENT]
@@ -120,8 +124,11 @@ class AnkerCoordinator(DataUpdateCoordinator[dict]):
             self.peak_power, event = 0, "session_start"
         elif not active and self.in_session:
             event = "session_end"
+            # The charger may already be back to 0: the log, the event and the alert need the real values.
+            data |= {k: max(v, data[k]) for k, v in self._session.items()}
         if active:
             self.peak_power = max(self.peak_power, data["power"])
+            self._session = {k: data[k] for k in ("session_energy", "session_duration")}
         data["peak_power"] = self.peak_power
         self.in_session = active
         if event:

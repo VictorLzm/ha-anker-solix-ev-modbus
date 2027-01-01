@@ -8,7 +8,6 @@ from pymodbus.client import AsyncModbusTcpClient
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant import data_entry_flow
@@ -21,8 +20,9 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_ACCEPT, CONF_APP_LIMIT, CONF_LOG_EVERY, CONF_LOG_FIELDS, CONF_LOG_LANG, CONF_LOG_MAX_SIZE,
     CONF_LOG_ON_SESSION, CONF_LOG_RETENTION, CONF_LOG_RETENTION_UNIT, CONF_LOG_TIMES,
-    CONF_MAX_CURRENT, CONF_SCAN_INTERVAL, DEFAULT_PORT, DEFAULTS, DOMAIN, LOG_FIELDS,
-    APP_FACTORY_CURRENT, LOG_LANGS, MAX_CURRENT, MIN_CURRENT, RETENTION_UNITS, SUGGESTED_CURRENT,
+    CONF_MAX_CURRENT, CONF_NOTIFY_DETAILS, CONF_NOTIFY_DEVICES, CONF_NOTIFY_EVENTS, CONF_SCAN_INTERVAL,
+    DEFAULT_PORT, DEFAULTS, DOMAIN, LOG_FIELDS,
+    APP_FACTORY_CURRENT, LOG_LANGS, MAX_CURRENT, MIN_CURRENT, NOTIFY_EVENTS, RETENTION_UNITS, SUGGESTED_CURRENT,
 )
 from .coordinator import read_all
 from .datalog import estimate, log_language, parse_times
@@ -88,10 +88,19 @@ class AnkerConfigFlow(ConfigFlow, domain=DOMAIN):
         """What to log, how often and for how long; defaults are fine to just click through."""
         return _logging_step(
             self, user_input, {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, {})},
-            lambda log: self.async_create_entry(
-                title=f"Anker SOLIX {self._info['model']}", data=self._data,
-                options={**DEFAULTS, **self._opts, **log}),
+            self._logging_done,
         )
+
+    def _logging_done(self, log: dict) -> ConfigFlowResult:
+        self._opts |= log
+        return self.async_show_form(
+            step_id="notifications", data_schema=self.add_suggested_values_to_schema(NOTIFY_SCHEMA, DEFAULTS))
+
+    async def async_step_notifications(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+        """Which phones to alert; none by default, so it can just be clicked through."""
+        return self.async_create_entry(
+            title=f"Anker SOLIX {self._info['model']}", data=self._data,
+            options={**DEFAULTS, **self._opts, **_notify_options(user_input)})
 
     @staticmethod
     async def async_setup_preview(hass: HomeAssistant) -> None:
@@ -161,6 +170,15 @@ def _logging_step(flow, user_input, saved: dict, save) -> ConfigFlowResult:
     )
 
 
+async def _user_language(hass: HomeAssistant, user_id: str) -> str:
+    """The profile language when HA has stored it, else the server's (a browser-chosen language is not sent here)."""
+    try:  # internal to HA: if it ever moves, only the preview's language is lost, not the settings forms
+        from homeassistant.components.frontend.storage import async_user_store
+        return (await async_user_store(hass, user_id)).data["language"]["language"] or hass.config.language
+    except (ImportError, AttributeError, KeyError, TypeError):
+        return hass.config.language
+
+
 async def _setup_preview(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, _ws_preview)
 
@@ -189,9 +207,7 @@ async def _ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConne
             data, size_kb = coord.data, coord.log_size_kb
     nested = _nest(saved)  # fields the form has not sent yet keep their saved value
     form = {name: {**nested.get(name, {}), **msg["user_input"].get(name, {})} for name in LOG_SECTIONS}
-    # The profile language when HA has stored it, else the server's (a browser-chosen language is not sent here).
-    profile = (await async_user_store(hass, connection.user.id)).data.get("language") or {}
-    lang = (profile.get("language") if isinstance(profile, dict) else None) or hass.config.language
+    lang = await _user_language(hass, connection.user.id)
     t = await async_get_translations(hass, lang, category, {DOMAIN})
     base = f"component.{DOMAIN}.{category}"
     connection.send_result(msg["id"])
@@ -215,6 +231,19 @@ async def _ws_preview(hass: HomeAssistant, connection: websocket_api.ActiveConne
             state, attrs["unit_of_measurement"] = info["year"], "MB/an" if lang.startswith("fr") else "MB/yr"
         event = {"state": state, "attributes": attrs}
     connection.send_message(websocket_api.event_message(msg["id"], event))
+
+
+NOTIFY_SCHEMA = vol.Schema({
+    vol.Optional(CONF_NOTIFY_DEVICES): sel.EntitySelector(sel.EntitySelectorConfig(
+        filter=sel.EntityFilterSelectorConfig(domain="notify", integration="mobile_app"), multiple=True)),
+    vol.Optional(CONF_NOTIFY_EVENTS): _pick(NOTIFY_EVENTS, "notify_events", multiple=True),
+    vol.Required(CONF_NOTIFY_DETAILS): sel.BooleanSelector(),
+})
+
+
+def _notify_options(user_input: dict) -> dict:
+    """A list that was emptied is missing from the form's answer: it must not keep its old value."""
+    return {CONF_NOTIFY_DEVICES: [], CONF_NOTIFY_EVENTS: [], **user_input}
 
 
 ADVANCED_SCHEMA = vol.Schema({vol.Required(CONF_SCAN_INTERVAL): _num(2, 60, "s")})
@@ -266,7 +295,7 @@ class AnkerOptionsFlow(OptionsFlow):
         await _setup_preview(hass)
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["limit", "logging", "advanced"])
+        return self.async_show_menu(step_id="init", menu_options=["limit", "logging", "notifications", "advanced"])
 
     def _save(self, update: dict) -> ConfigFlowResult:
         return self.async_create_entry(data={**DEFAULTS, **self.config_entry.options, **update})
@@ -292,6 +321,11 @@ class AnkerOptionsFlow(OptionsFlow):
         opts = self.config_entry.options  # works while the charger is offline: no runtime data needed
         saved = {**DEFAULTS, CONF_LOG_LANG: log_language(self.hass, opts), **opts}
         return _logging_step(self, user_input, saved, self._save)
+
+    async def async_step_notifications(self, user_input=None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._save(_notify_options(user_input))
+        return self._form("notifications", NOTIFY_SCHEMA, None, {})
 
     async def async_step_advanced(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:

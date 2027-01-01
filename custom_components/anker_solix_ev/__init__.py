@@ -7,8 +7,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
-from .coordinator import AnkerCoordinator, notify_wrong_charger
+from .coordinator import AnkerCoordinator, notify_once
 from .datalog import DataLogger, LogView
+from .push import watch
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR, Platform.NUMBER, Platform.SWITCH]
 
@@ -22,6 +23,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await coord.async_config_entry_first_refresh()
         entry.runtime_data = coord
         await DataLogger(hass, entry, coord).async_start()
+        entry.async_on_unload(watch(hass, entry, coord))
         entry.async_on_unload(entry.add_update_listener(_options_changed))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except BaseException:
@@ -39,7 +41,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ir.async_delete_issue(hass, DOMAIN, f"log_size_{entry.entry_id}")  # no orphan repair left behind
-    await notify_wrong_charger(hass, entry, False)
+    for problem in ("wrong_charger", "log_failed"):
+        await notify_once(hass, entry, problem, False)
 
 
 async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:

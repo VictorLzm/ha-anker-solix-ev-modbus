@@ -36,6 +36,10 @@ CONF_LOG_RETENTION = "log_retention"
 CONF_LOG_RETENTION_UNIT = "log_retention_unit"
 CONF_LOG_MAX_SIZE = "log_max_size_mb"
 CONF_LOG_LANG = "log_language"  # unset = Home Assistant's language
+CONF_NOTIFY_DEVICES = "notify_devices"  # notify entities of the phones; none = no notification
+CONF_NOTIFY_EVENTS = "notify_events"
+CONF_NOTIFY_DETAILS = "notify_details"  # may name the charger, its area and its IP
+NOTIFY_EVENTS = ["session_end", "error", "wrong_charger"]
 
 DEFAULTS = {
     CONF_SCAN_INTERVAL: 10,
@@ -46,6 +50,9 @@ DEFAULTS = {
     CONF_LOG_RETENTION: 0,
     CONF_LOG_RETENTION_UNIT: "days",
     CONF_LOG_MAX_SIZE: 20,
+    CONF_NOTIFY_DEVICES: [],
+    CONF_NOTIFY_EVENTS: NOTIFY_EVENTS,
+    CONF_NOTIFY_DETAILS: False,
 }
 RETENTION_UNITS = {"days": 1, "weeks": 7, "years": 365}  # days
 

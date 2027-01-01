@@ -26,7 +26,7 @@ Intégration locale pour la borne **Anker SOLIX V1 Smart EV Charger (A5191)**. A
 <!-- ha-marketplace:exclude-end -->
 3. [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=anker_solix_ev)
 
-   ou à la main : Paramètres > Appareils et services > Ajouter une intégration > **Anker SOLIX EV Charger** > saisir l'IP, puis choisir l'intensité maximale et accepter l'avertissement, et enfin choisir quoi journaliser, quand et combien de temps (les valeurs par défaut conviennent).
+   ou à la main : Paramètres > Appareils et services > Ajouter une intégration > **Anker SOLIX EV Charger** > saisir l'IP, puis choisir l'intensité maximale et accepter l'avertissement, choisir quoi journaliser, quand et combien de temps, et enfin quels téléphones prévenir (les valeurs par défaut conviennent).
 
 La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbus:` YAML qui pointe déjà sur elle.
 
@@ -39,7 +39,8 @@ La borne n'accepte que **2 clients Modbus** à la fois : retirez tout hub `modbu
 - La borne n'est jamais laissée au-dessus de cette limite, même quand elle se remet seule à pleine puissance après une perte de communication. Une valeur plus basse réglée au curseur n'est pas retenue après une telle perte : pour un plafond durable, baissez la limite dans les options.
 - Le capteur « puissance max configurée » est indicatif : consigne × 230 V × phases (monophasé : 16 A ≈ 3,7 kW, 32 A ≈ 7,4 kW).
 - Événement `anker_solix_ev_session` (`type: session_start | session_end`) pour vos automatisations.
-- **Télécharger les diagnostics** (page de l'appareil, menu ⋮) : réglages et dernière lecture dans un fichier à joindre à un signalement de bug ; l'adresse IP et le numéro de série sont masqués.
+- **Notifications sur le téléphone** (facultatif, à l'installation ou dans Configurer) : charge terminée, borne en erreur, autre borne à la même IP. Vous choisissez les appareils et les alertes ; rien n'est envoyé tant qu'aucun appareil n'est choisi. Le nom, l'emplacement et l'adresse IP de la borne n'y figurent que si vous l'autorisez. Il faut l'application Home Assistant et Home Assistant 2026.5 ou plus récent ; les messages peuvent passer par les serveurs de notification de Google ou d'Apple.
+- **Télécharger les diagnostics** (page de l'appareil, menu ⋮) : réglages et dernière lecture dans un fichier à joindre à un signalement de bug ; l'adresse IP, le numéro de série et les téléphones choisis sont masqués.
 
 ## Journal
 Réglé à l'installation, puis dans **Configurer > Journal**. Pour l'ouvrir : bouton **Lien de téléchargement du journal** de l'appareil, qui affiche une notification (cloche 🔔 en bas à gauche) avec un lien de téléchargement (CSV) valable une heure.
@@ -50,7 +51,8 @@ Réglé à l'installation, puis dans **Configurer > Journal**. Pour l'ouvrir : b
 - Langue du journal : anglais, français ou espagnol (en-têtes, événements, statuts ; virgule décimale en français et en espagnol, pour Excel).
 - En bas des réglages du journal, une **estimation de la taille** : lignes par jour, taille maximale avec la conservation choisie, ou Mo par an quand tout est gardé, et jours avant l'alerte. Elle se met à jour en direct à chaque changement, avant d'enregistrer.
 - Au-delà de N Mo (20 Mo par défaut), une **réparation** apparaît dans Paramètres > Corrections : télécharger une copie, puis relever le seuil ou raccourcir la conservation en quelques clics. Un capteur « Taille du journal » est là pour vos propres alertes.
-- Si vous changez la liste des données, l'ancien fichier est conservé sous un autre nom.
+- Si vous changez la liste des données ou la langue, l'ancien fichier est conservé sous un autre nom, sans limite de durée : supprimez-le à la main dans `config/anker_solix_ev`.
+- Si le journal ne peut pas être écrit (disque plein par exemple), une notification apparaît dans Home Assistant. La charge continue.
 
 ## Registres
 Basé sur le protocole Anker V1.0.0, gains corrigés sur matériel réel (intensité ×10, températures ×10, consigne 21001 en 0,1 A). Testé uniquement sur une A5191 en **monophasé**, firmware 1.0.6. **Le triphasé n'a pas été testé** : les valeurs et les conversions en kW peuvent y être fausses. Les retours sont bienvenus.

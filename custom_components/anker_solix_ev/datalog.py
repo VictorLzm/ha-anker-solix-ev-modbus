@@ -22,7 +22,7 @@ from .const import (
     CONF_LOG_LANG, CONF_LOG_ON_SESSION, CONF_LOG_RETENTION, CONF_LOG_RETENTION_UNIT, CONF_LOG_TIMES,
     DOMAIN, LOG_HEADER, LOG_LANGS, LOG_WORDS, RETENTION_UNITS,
 )
-from .coordinator import AnkerCoordinator
+from .coordinator import AnkerCoordinator, notify_once
 
 _LOGGER = logging.getLogger(__name__)
 TIME_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
@@ -131,10 +131,7 @@ class DataLogger:
     async def async_start(self) -> None:
         unsub = self.entry.async_on_unload
         unsub(async_track_time_interval(self.hass, self._prune, timedelta(days=1)))
-        try:
-            await self._prune()
-        except OSError as err:  # e.g. disk full: the charger and its current limit matter more than the log
-            _LOGGER.error("Could not clean up the log %s: %s", self.path, err)
+        await self._prune()
         if not self.fields:  # nothing more to log, but the old rows still expire
             return
         if (every := timedelta(**self.opts[CONF_LOG_EVERY])) >= timedelta(minutes=1):
@@ -148,14 +145,18 @@ class DataLogger:
 
     async def _prune(self, _now=None) -> None:
         days = self.opts[CONF_LOG_RETENTION] * RETENTION_UNITS[self.opts[CONF_LOG_RETENTION_UNIT]]
-        async with self._io:
-            if days:
-                size = await self.hass.async_add_executor_job(
-                    prune, self.path, dt_util.now() - timedelta(days=days))
-            else:  # 0 = keep everything since creation
-                size = await self.hass.async_add_executor_job(
-                    lambda: self.path.stat().st_size if self.path.exists() else 0)
-        self._check_size(size)
+        try:
+            async with self._io:
+                if days:
+                    size = await self.hass.async_add_executor_job(
+                        prune, self.path, dt_util.now() - timedelta(days=days))
+                else:  # 0 = keep everything since creation
+                    size = await self.hass.async_add_executor_job(
+                        lambda: self.path.stat().st_size if self.path.exists() else 0)
+        except OSError as err:
+            await self._failed(err)
+        else:
+            self._check_size(size)
 
     @callback
     def _scheduled(self, _now: datetime) -> None:
@@ -174,9 +175,19 @@ class DataLogger:
         self.hass.async_create_task(self._write(row))
 
     async def _write(self, row: list) -> None:
-        async with self._io:
-            size = await self.hass.async_add_executor_job(write_row, self.path, self.header, row)
-        self._check_size(size)
+        try:
+            async with self._io:
+                size = await self.hass.async_add_executor_job(write_row, self.path, self.header, row)
+        except OSError as err:
+            await self._failed(err)
+        else:
+            await notify_once(self.hass, self.entry, "log_failed", False)
+            self._check_size(size)
+
+    async def _failed(self, err: OSError) -> None:
+        """E.g. disk full: tell the user; the charger and its current limit matter more than the log."""
+        if await notify_once(self.hass, self.entry, "log_failed", True, error=str(err)):
+            _LOGGER.error("Could not write the log %s: %s", self.path, err)
 
     def _check_size(self, size: int) -> None:
         self.coord.log_size_kb = round(size / 1024, 1)

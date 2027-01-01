@@ -56,7 +56,7 @@
               "log_retention_unit": "Unit"
             },
             "data_description": {
-              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation. After a change of data or language, the previous file is set aside and never deleted: remove it by hand from config/anker_solix_ev."
             }
           },
           "alert": {
@@ -113,6 +113,18 @@
             "description": "With these settings, the log grows by ≈ {year} MB a year, forever: it adds ≈ {rows} rows a day (if you charge once a day) and deletes nothing.   🔔 It will reach the alert threshold ({limit} MB) in ≈ {years} years."
           }
         }
+      },
+      "notifications": {
+        "title": "Phone notifications",
+        "description": "Choose the phones and tablets to alert, and for which events. **No device chosen = no notification.**\n\nA device is missing from the list? Install the Home Assistant app on it, allow notifications, then come back here. This list needs Home Assistant 2026.5 or later.\n\n🔒 Messages may go over the internet and through the notification servers of Google or Apple.",
+        "data": {
+          "notify_devices": "Devices to alert",
+          "notify_events": "Alerts to send",
+          "notify_details": "Allow notifications to contain the charger's name, location and IP address"
+        },
+        "data_description": {
+          "notify_details": "Unticked: the message only says \"EV charger\". The energy charged is always given at the end of a charge."
+        }
       }
     },
     "error": {
@@ -135,6 +147,7 @@
         "menu_options": {
           "limit": "Maximum current (safety)",
           "logging": "Log: what, when, how long",
+          "notifications": "Phone notifications",
           "advanced": "Advanced"
         }
       },
@@ -187,7 +200,7 @@
               "log_retention_unit": "Unit"
             },
             "data_description": {
-              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation."
+              "log_retention": "How long log lines are kept, in the unit chosen just below (days, weeks or years). Example: 1 + years = one year. 0 = keep everything since creation. After a change of data or language, the previous file is set aside and never deleted: remove it by hand from config/anker_solix_ev."
             }
           },
           "alert": {
@@ -245,6 +258,18 @@
           }
         }
       },
+      "notifications": {
+        "title": "Phone notifications",
+        "description": "Choose the phones and tablets to alert, and for which events. **No device chosen = no notification.**\n\nA device is missing from the list? Install the Home Assistant app on it, allow notifications, then come back here. This list needs Home Assistant 2026.5 or later.\n\n🔒 Messages may go over the internet and through the notification servers of Google or Apple.",
+        "data": {
+          "notify_devices": "Devices to alert",
+          "notify_events": "Alerts to send",
+          "notify_details": "Allow notifications to contain the charger's name, location and IP address"
+        },
+        "data_description": {
+          "notify_details": "Unticked: the message only says \"EV charger\". The energy charged is always given at the end of a charge."
+        }
+      },
       "advanced": {
         "title": "Advanced",
         "data": {
@@ -282,6 +307,13 @@
         "session_energy": "Session energy",
         "session_duration": "Session duration",
         "temperature": "Relay temperature"
+      }
+    },
+    "notify_events": {
+      "options": {
+        "session_end": "Charge finished, with the energy charged",
+        "error": "Charger error",
+        "wrong_charger": "Another charger answers at your charger's IP address"
       }
     },
     "retention_unit": {
@@ -444,6 +476,21 @@
     }
   },
   "exceptions": {
+    "log_failed": {
+      "message": "The charger's log could not be written: some lines may be missing. Check Home Assistant's disk space. Charging is not affected. Detail: {error}"
+    },
+    "push_title": {
+      "message": "EV charger"
+    },
+    "push_session_end": {
+      "message": "Charge finished: {energy} kWh."
+    },
+    "push_error": {
+      "message": "The charger reports an error. Check its light or the Anker app."
+    },
+    "push_wrong_charger": {
+      "message": "Another charger answers at your charger's address. Open Home Assistant to see what to do."
+    },
     "wrong_charger": {
       "message": "Another charger answers at this IP address: nothing was changed on it. If your charger's IP has changed, add the integration again with the new IP: your settings are kept. If you have replaced your charger, delete this one from the integration, then add the new charger."
     },

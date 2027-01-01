@@ -25,7 +25,7 @@ Local integration for the **Anker SOLIX V1 Smart EV Charger (A5191)**. No YAML: 
 <!-- ha-marketplace:exclude-end -->
 3. [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=anker_solix_ev)
 
-   or by hand: Settings > Devices & services > Add integration > **Anker SOLIX EV Charger** > enter the IP, then choose the maximum current and accept the warning, and finally choose what to log, when and for how long (the defaults are fine).
+   or by hand: Settings > Devices & services > Add integration > **Anker SOLIX EV Charger** > enter the IP, then choose the maximum current and accept the warning, choose what to log, when and for how long, and finally which phones to alert (the defaults are fine).
 
 The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus:` hub that already points to it.
 
@@ -38,7 +38,8 @@ The charger accepts only **2 Modbus clients** at a time: remove any YAML `modbus
 - The charger is never left above that limit, even when it resets itself to full power after a loss of communication. A lower value set with the slider is not remembered after such a loss: for a lasting cap, lower the limit in the options.
 - The "configured max power" sensor is indicative: setpoint × 230 V × phases (single-phase: 16 A ≈ 3.7 kW, 32 A ≈ 7.4 kW).
 - `anker_solix_ev_session` event (`type: session_start | session_end`) for your automations.
-- **Download diagnostics** (device page, ⋮ menu): settings and the last reading in one file to attach to a bug report; the IP address and the serial number are hidden.
+- **Phone notifications** (optional, in the setup or in Configure): charge finished, charger error, another charger at the same IP. You choose the devices and the alerts; nothing is sent until a device is chosen. The charger's name, location and IP address are only included if you allow it. Needs the Home Assistant app and Home Assistant 2026.5 or later; messages may go through the notification servers of Google or Apple.
+- **Download diagnostics** (device page, ⋮ menu): settings and the last reading in one file to attach to a bug report; the IP address, the serial number and the chosen phones are hidden.
 
 ## Log
 Set at setup, then in **Configure > Log**. Open it with the device's **Log download link** button: a notification appears (bell 🔔, bottom left) with a download link (CSV) valid for one hour.
@@ -49,7 +50,8 @@ Set at setup, then in **Configure > Log**. Open it with the device's **Log downl
 - Log language: English, French or Spanish (column headers, events, statuses; decimal comma in French and Spanish, for Excel).
 - At the bottom of the log settings, an **estimate of the log size**: rows a day, maximum size with the chosen retention, or MB per year when everything is kept, and days until the alert. It updates live with every change, before you save.
 - Above N MB (20 MB by default), a **repair** appears in Settings > Repairs: download a copy, then raise the threshold or shorten the retention in a few clicks. A "Log file size" sensor is there for your own alerts.
-- If you change the list of logged data, the previous file is kept under another name.
+- If you change the list of logged data or the language, the previous file is kept under another name, with no time limit: remove it by hand from `config/anker_solix_ev`.
+- If the log cannot be written (disk full, for example), a notification appears in Home Assistant. Charging goes on.
 
 ## Registers
 Based on Anker's V1.0.0 protocol, with gains corrected on real hardware (current ×10, temperatures ×10, setpoint 21001 in 0.1 A). Tested only on a **single-phase** A5191, firmware 1.0.6. **Three-phase installations have not been tested**: values and kW conversions may be wrong there. Reports are welcome.

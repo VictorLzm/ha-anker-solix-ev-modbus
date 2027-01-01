@@ -4,7 +4,9 @@ from __future__ import annotations
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_HOST
 
-TO_REDACT = {CONF_HOST, "serial", "unique_id"}  # the unique id is the serial
+from .const import CONF_NOTIFY_DEVICES
+
+TO_REDACT = {CONF_HOST, "serial", "unique_id", CONF_NOTIFY_DEVICES}  # the unique id is the serial; phones carry first names
 
 
 async def async_get_config_entry_diagnostics(hass, entry) -> dict:

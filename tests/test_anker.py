@@ -33,14 +33,15 @@ def test_parse_charging_u32():
 
 def test_session_events():
     events = []
-    c = SimpleNamespace(in_session=None, peak_power=0, session_listeners=[events.append],
+    c = SimpleNamespace(in_session=None, peak_power=0, session_listeners=[events.append], _session={},
                         hass=SimpleNamespace(bus=SimpleNamespace(async_fire=lambda *a: None)))
     track = AnkerCoordinator._track_session
-    for code, power in [(0, 0), (2, 3000), (2, 3600), (4, 0), (2, 3500), (5, 0)]:
-        d = {"status_code": code, "power": power}
+    for code, power, kwh in [(0, 0, 9), (2, 3000, 0), (2, 3600, 3), (4, 0, 3), (2, 3500, 5.2), (5, 0, 0)]:
+        d = {"status_code": code, "power": power, "session_energy": kwh, "session_duration": kwh * 1000}
         track(c, d)
     assert events == ["session_start", "session_end"]
     assert d["peak_power"] == 3600
+    assert d["session_energy"] == 5.2 and d["session_duration"] == 5200  # the charger was already back to 0
 
 
 def test_parse_times():
@@ -89,6 +90,7 @@ def test_estimate():
 def test_repair_changes_only_the_log():
     """The large-log Repair must never touch the user's current limit or the acceptance history."""
     import asyncio
+    from homeassistant.data_entry_flow import AbortFlow
     from anker_solix_ev.repairs import LogSizeFlow
     kept = {"max_current": 16, "app_limit": 10, "disclaimer_history": [{"max_current": 16}]}
     entry = SimpleNamespace(options={**DEFAULTS, **kept}, runtime_data=SimpleNamespace(log_size_kb=25 * 1024))
@@ -107,7 +109,13 @@ def test_repair_changes_only_the_log():
     assert entry.options == {**before, "log_max_size_mb": 50, "log_retention": 6, "log_retention_unit": "weeks"}
 
     entries.async_get_entry = lambda entry_id: None  # integration removed meanwhile
-    assert asyncio.run(flow.async_step_init())["reason"] == "entry_removed"
+    for step in (flow.async_step_init, flow.async_step_raise, flow.async_step_retention):
+        try:
+            asyncio.run(step())
+        except AbortFlow as err:
+            assert err.reason == "entry_removed"
+        else:
+            raise AssertionError("not aborted")
 
 
 def test_log_languages_complete():
@@ -236,6 +244,12 @@ def test_other_charger_is_never_written_to():
         return {"component.anker_solix_ev.exceptions.wrong_charger.message": "another charger"}
 
     real = co.read_all, co.async_get_translations, co.persistent_notification
+    pushed = []
+
+    async def fake_push(hass, entry, event):
+        pushed.append(event)
+
+    real_push, co.push = co.push, fake_push
     co.read_all, co.async_get_translations = other_charger, texts
     co.persistent_notification = SimpleNamespace(
         async_create=lambda hass, message, title, notification_id: notes.append(message),
@@ -250,7 +264,7 @@ def test_other_charger_is_never_written_to():
                 raise AssertionError("another charger was accepted")
         assert notes == ["another charger"]  # once, not at every reading
         for _ in range(2):  # the right charger is back (or the entry is removed)
-            asyncio.run(co.notify_wrong_charger(c.hass, c.config_entry, False))
+            asyncio.run(co.notify_once(c.hass, c.config_entry, "wrong_charger", False))
         assert notes == ["another charger", "dismissed"]
 
         async def blank_serial(_client):
@@ -266,6 +280,8 @@ def test_other_charger_is_never_written_to():
         assert notes == ["another charger", "dismissed"]
     finally:
         co.read_all, co.async_get_translations, co.persistent_notification = real
+        co.push = real_push
+    assert pushed == ["wrong_charger"]
     assert writes == [] and closed == [True] * 3  # its Modbus slot is freed too
     for lang in ("en", "fr"):
         texts = json.loads((Path(co.__file__).parent / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
@@ -356,7 +372,7 @@ def test_number_writes_stay_in_limit():
 
 
 def test_disk_error_never_blocks_setup():
-    """A full disk at startup, with logging off or on: the charger must still load, and old rows still expire."""
+    """A full disk, with logging off or on: the charger still loads, and the user is told once."""
     import asyncio
     import anker_solix_ev.datalog as dl
     calls = []
@@ -368,8 +384,15 @@ def test_disk_error_never_blocks_setup():
     async def executor(fn, *args):
         return fn(*args)
 
-    real = dl.prune, dl.async_track_time_interval
-    dl.prune, dl.async_track_time_interval = full, lambda *a: None
+    shown = []
+
+    async def fake_notify(_hass, _entry, problem, active, **placeholders):
+        shown.append((problem, active))
+        return active
+
+    real = dl.prune, dl.async_track_time_interval, dl.notify_once, dl.write_row, dl.ir.async_delete_issue
+    dl.prune, dl.async_track_time_interval, dl.notify_once = full, lambda *a: None, fake_notify
+    dl.ir.async_delete_issue = lambda *a: None
     dl._LOGGER.disabled = True
     try:
         for fields in ([], ["power"]):
@@ -377,12 +400,20 @@ def test_disk_error_never_blocks_setup():
             hass = SimpleNamespace(config=SimpleNamespace(path=lambda *p: "/".join(p), language="en"),
                                    async_add_executor_job=executor)
             entry = SimpleNamespace(unique_id="x", entry_id="e", async_on_unload=lambda unsub: None)
-            asyncio.run(dl.DataLogger(hass, entry, coord).async_start())
+            logger = dl.DataLogger(hass, entry, coord)
+            asyncio.run(logger.async_start())
             assert len(coord.session_listeners) == len(fields)  # the rest of the setup went on
+        assert shown == [("log_failed", True)] * 2
+        coord.data = None
+        dl.write_row = full
+        asyncio.run(logger._write([]))  # the same later, for a row
+        dl.write_row = lambda *a: 10
+        asyncio.run(logger._write([]))  # space again: the notification goes away
+        assert shown[2:] == [("log_failed", True), ("log_failed", False)]
     finally:
-        dl.prune, dl.async_track_time_interval = real
+        dl.prune, dl.async_track_time_interval, dl.notify_once, dl.write_row, dl.ir.async_delete_issue = real
         dl._LOGGER.disabled = False
-    assert len(calls) == 2
+    assert len(calls) == 3
 
 
 def test_log_size_known_at_startup():
@@ -528,15 +559,70 @@ def test_new_address_reloads_once():
         cf._probe = real
 
 
+def test_setup_and_phone_settings():
+    """Every setup screen up to the saved entry, then the phones emptied in the options."""
+    import asyncio
+    from anker_solix_ev import config_flow as cf
+
+    async def fake_probe(host, port):
+        return parse(INP, HOLD)
+
+    async def set_id(serial):
+        return None
+
+    async def setup():
+        flow = cf.AnkerConfigFlow()
+        flow.handler, flow.context, flow.flow_id = cf.DOMAIN, {"source": "user"}, "f1"
+        flow.hass = SimpleNamespace(config=SimpleNamespace(language="fr"))
+        flow.async_set_unique_id, flow._abort_if_unique_id_configured = set_id, lambda **kw: None
+        step = await flow.async_step_user({"host": "192.0.2.1", "port": 502})
+        assert step["step_id"] == "limit"
+        step = await flow.async_step_limit({"max_current": 16, "app_limit": 16, "accept_disclaimer": True})
+        assert step["step_id"] == "logging"
+        step = await flow.async_step_logging(cf._nest({**DEFAULTS, "log_language": "fr", "log_times": "08:00"}))
+        assert step["step_id"] == "notifications"
+        return await flow.async_step_notifications({"notify_devices": ["notify.phone"], "notify_details": False})
+
+    real, cf._probe = cf._probe, fake_probe
+    try:
+        saved = asyncio.run(setup())["options"]
+    finally:
+        cf._probe = real
+    assert (saved["max_current"], saved["log_times"], saved["notify_devices"]) == (16, "08:00", ["notify.phone"])
+    assert saved["notify_events"] == []  # every alert unticked: the form leaves the list out
+
+    class Options(cf.AnkerOptionsFlow):
+        config_entry = SimpleNamespace(options=saved)
+
+    options = Options()
+    options.handler, options.context, options.flow_id = "e1", {}, "f2"
+    new = asyncio.run(options.async_step_notifications({"notify_details": True}))["data"]
+    assert new == {**saved, "notify_devices": [], "notify_details": True}
+
+
+def test_language_without_ha_internals():
+    """If HA moves its internal profile storage, the preview uses the server's language instead of failing."""
+    import asyncio
+    from anker_solix_ev.config_flow import _user_language
+    name = "homeassistant.components.frontend.storage"
+    real = sys.modules.get(name)
+    sys.modules[name] = None  # makes the import fail
+    try:
+        hass = SimpleNamespace(config=SimpleNamespace(language="fr"))
+        assert asyncio.run(_user_language(hass, "u1")) == "fr"
+    finally:
+        sys.modules.pop(name) if real is None else sys.modules.update({name: real})
+
+
 def test_diagnostics_redacted():
     """A diagnostics file is posted publicly in issues: no IP and no serial."""
     import asyncio
     from anker_solix_ev.diagnostics import async_get_config_entry_diagnostics
     coord = SimpleNamespace(data=parse(INP, HOLD), last_update_success=True)
     entry = SimpleNamespace(runtime_data=coord, as_dict=lambda: {
-        "data": {"host": "192.168.1.75", "port": 502}, "unique_id": "A5191TEST000001", "options": DEFAULTS})
+        "data": {"host": "192.168.1.75", "port": 502}, "unique_id": "A5191TEST000001", "options": {**DEFAULTS, "notify_devices": ["notify.phone_of_alice"]}})
     out = asyncio.run(async_get_config_entry_diagnostics(None, entry))
-    assert "192.168.1.75" not in str(out) and "A5191TEST000001" not in str(out)
+    assert "192.168.1.75" not in str(out) and "A5191TEST000001" not in str(out) and "alice" not in str(out)
     assert out["data"]["status"] == "idle" and out["entry"]["data"]["port"] == 502
     del entry.runtime_data  # the charger has never answered since the start
     out = asyncio.run(async_get_config_entry_diagnostics(None, entry))
@@ -563,6 +649,66 @@ def test_write_errors_are_translated():
     for lang in ("en", "fr"):
         texts = json.loads((Path(co.__file__).parent / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
         assert all("{error}" in texts["exceptions"][k]["message"] for k in ("write_failed", "write_refused"))
+
+
+def test_phone_alerts():
+    """Nothing is sent unless a phone is chosen; name, area and IP only go out when allowed."""
+    import asyncio, json
+    from anker_solix_ev import push as pu
+    sent = []
+
+    async def call(domain, service, data, target):
+        sent.append((data["title"], data["message"], target["entity_id"]))
+
+    async def texts(_hass, lang, _category, _domains):
+        raw = json.loads((Path(pu.__file__).parent / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+        return {f"component.anker_solix_ev.exceptions.{k}.message": v["message"] for k, v in raw["exceptions"].items()}
+
+    hass = SimpleNamespace(config=SimpleNamespace(language="fr"), services=SimpleNamespace(async_call=call))
+    entry = SimpleNamespace(entry_id="e1", title="Anker", data={"host": "192.0.2.1"}, options={})
+    device = SimpleNamespace(name="Anker", name_by_user="Borne", area_id="g")
+    real = pu.dr, pu.ar, pu.async_get_translations
+    pu.dr = SimpleNamespace(async_get=lambda h: None, async_entries_for_config_entry=lambda r, e: [device])
+    pu.ar = SimpleNamespace(async_get=lambda h: SimpleNamespace(async_get_area=lambda a: SimpleNamespace(name="Garage")))
+    pu.async_get_translations = texts
+    try:
+        send = lambda event, **kw: asyncio.run(pu.push(hass, entry, event, **kw))
+        send("session_end", energy=12.34)
+        assert sent == []  # default: no phone chosen
+        entry.options = {"notify_devices": ["notify.phone"], "notify_events": ["session_end", "wrong_charger"]}
+        send("error")
+        assert sent == []  # not ticked
+        send("session_end", energy=12.34)
+        assert sent.pop() == ("Borne de recharge", "Charge terminée : 12,3 kWh.", ["notify.phone"])
+        entry.options["notify_details"] = True
+        hass.config.language = "en"
+        send("wrong_charger")
+        assert sent.pop()[0] == "Borne · Garage · 192.0.2.1"
+    finally:
+        pu.dr, pu.ar, pu.async_get_translations = real
+
+
+def test_alerts_follow_the_charge():
+    """One alert at the end of a charge with its energy, one when an error starts."""
+    import asyncio
+    from anker_solix_ev import push as pu
+    events, listeners = [], []
+
+    async def fake_push(_hass, _entry, event, energy=0):
+        events.append((event, energy))
+
+    state = lambda code, energy: {"status_code": code, "status": STATUS[code], "session_energy": energy}
+    coord = SimpleNamespace(data=state(0, 9.0), async_add_listener=listeners.append)
+    real, pu.push = pu.push, fake_push
+    try:
+        pu.watch(SimpleNamespace(async_create_task=lambda task: asyncio.run(task)), None, coord)
+        for step in [(2, 0.0), (2, 5.0), (4, 5.2), (5, 5.2), (0, 0.0),  # a pause is not an end
+                     (2, 1.0), (8, 1.0), (8, 1.0), (0, 0.0)]:           # an error ends the charge: one alert, not two
+            coord.data = state(*step)
+            listeners[0]()
+    finally:
+        pu.push = real
+    assert events == [("session_end", 5.2), ("error", 0)]
 
 
 def test_car_connected():
